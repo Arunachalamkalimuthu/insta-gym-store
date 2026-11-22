@@ -16,7 +16,8 @@ npm run build && npm start   # or: npm run dev
 - Website: http://localhost:3000
 - Admin: http://localhost:3000/admin (demo sign-in is prefilled; any email/password works)
 - Customer account: on the sign-in page use **"Use demo account"** (Layla Hassan, with saved addresses and orders),
-  or create an account.
+  or sign in with any UAE mobile number. No SMS is sent: a simulated message shows the one-time code, and its
+  **"Fill code"** button enters it.
 
 ## What the demo covers
 
@@ -31,7 +32,13 @@ flavour/size variants and a supplement-facts panel, instant search preview, cart
 - **Online coaching** (`/coaching`): trainer profiles, slot booking, a mock video-call room (camera only on request).
 - **Diet plans** (`/diet-plans`): calorie and macro calculator, 4 plans with 7-day menus, purchase, "My diet plans".
 - **Blog** (`/blog`): articles with product callouts.
-- **Accounts** (`/account`): sign up / sign in, orders, address book, profile, links to bookings and plans.
+- **Accounts** (`/account`): sign in with a mobile number and a one-time code (SMS or WhatsApp, simulated) or
+  with email and password; sign-up verifies the number and asks for a delivery address; orders, address book,
+  profile (changing the number needs a code), links to bookings and plans.
+- **Phone verification at checkout:** guests and new numbers confirm the mobile with a code before the order is
+  placed; the admin sees "Phone verified" on the order and the customer.
+- **Map pin addresses:** every address form has a map with a centre pin (OpenFreeMap tiles); moving it fills the
+  emirate and area, and the admin order page shows the pin with "Open in Google Maps".
 
 **Admin:** dashboard with period comparisons, orders (status flow, bulk confirm, printable tax invoice), products
 (photos, variants, stock), customers, discounts, live classes, coaching bookings, members and trial passes,
@@ -54,7 +61,8 @@ The website and admin share data through `localStorage` in the same browser.
 - Next.js 16 (App Router) + Tailwind 4, TypeScript. No backend.
 - `lib/store.ts` — browser store (`createPersistentStore` + `useSyncExternalStore`); every feature keeps its own
   `insta-gym-demo-*` key. This is the seam to replace with real API calls.
-- `lib/mock-data.ts` (catalog, orders), `lib/auth.ts` (demo accounts, SHA-256 password hashes), `lib/classes.ts`,
+- `lib/mock-data.ts` (catalog, orders), `lib/auth.ts` (demo accounts, SHA-256 password hashes), `lib/otp.ts`
+  (one-time codes), `lib/track.ts` (order lookup), `lib/classes.ts`,
   `lib/coaching.ts`, `lib/content.ts`, `lib/membership.ts`, `lib/uae-areas.ts`.
 - `lib/i18n.ts` plus per-feature `strings.ts` files — English and Arabic interface text.
 - Logo: vector "Plate G" mark in `components/brand/logo.tsx` (favicon: `app/icon.svg`).
@@ -63,5 +71,6 @@ The website and admin share data through `localStorage` in the same browser.
 
 ## Not real yet
 
-Database and API, real auth, payment gateway (Telr / Network International / Tabby), courier integration, emails /
-WhatsApp notifications, real video calls and live streaming, Arabic product content, SEO, hosting.
+Database and API, real auth, SMS/WhatsApp codes (e.g. Twilio Verify or Unifonic; see `lib/otp.ts`), Google Maps /
+Places for addresses, payment gateway (Telr / Network International / Tabby), courier integration, emails /
+WhatsApp notifications, real video calls and live streaming, Arabic product content, SEO, production hosting.
