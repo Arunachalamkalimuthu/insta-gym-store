@@ -5,9 +5,11 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { PinIcon } from "@/components/shop/icons";
 import { inputCls } from "@/components/shop/ui";
-import { areasFor, EMIRATES, nearestArea } from "@/lib/uae-areas";
-import type { Emirate } from "@/lib/types";
+import { distanceKm, roundPoint } from "@/lib/geo";
+import { areaPoint, areasFor, EMIRATES, MAX_PIN_DISTANCE_KM, nearestArea, type NearestArea } from "@/lib/uae-areas";
+import type { Emirate, GeoPoint } from "@/lib/types";
 import { normalizeNational, type AddressErrors, type AddressValues } from "./helpers";
+import { LocationPicker } from "./location-picker";
 import { useAcc, type AccKey } from "./strings";
 
 export const fieldInput = `${inputCls} !min-h-11 !py-2.5 !text-base sm:!text-sm`;
@@ -167,7 +169,7 @@ function AreaCombobox({
   );
 }
 
-type Locate = { s: "idle" } | { s: "busy" } | { s: "found"; text: string } | { s: "error"; text: string };
+type Locate = { s: "idle" } | { s: "busy" } | { s: "error"; text: string };
 
 export function AddressForm({
   value,
@@ -205,13 +207,15 @@ export function AddressForm({
     setLoc({ s: "busy" });
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const n = nearestArea(pos.coords.latitude, pos.coords.longitude);
+        const point = roundPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const n = nearestArea(point.lat, point.lng);
         if (n.distanceKm > 80) {
           setLoc({ s: "error", text: a("af.outside") });
           return;
         }
-        onChange({ ...value, emirate: n.emirate, area: n.area });
-        setLoc({ s: "found", text: a("af.found", { area: n.area, emirate: n.emirate }) });
+        // The map flies to the pin, and its status line says where the pin is.
+        onChange({ ...value, location: point, ...(n.distanceKm <= MAX_PIN_DISTANCE_KM ? { emirate: n.emirate, area: n.area } : {}) });
+        setLoc({ s: "idle" });
       },
       (err) => {
         const key: AccKey = err.code === 1 ? "af.denied" : err.code === 3 ? "af.timeout" : "af.unavailable";
@@ -221,25 +225,43 @@ export function AddressForm({
     );
   };
 
+  // The customer moved the map: fill the emirate and area from the pin. Keep the current area when
+  // it still fits: one they typed themselves (not from the list) in the same emirate, or a listed
+  // area within 3 km of the pin (area centres are rough near borders).
+  const pin = (point: GeoPoint, near: NearestArea | null) => {
+    if (!near) {
+      onChange({ ...value, location: point });
+      return;
+    }
+    const listed = areaPoint(value.emirate, value.area);
+    const keep = value.area.trim() !== "" && near.emirate === value.emirate && (!listed || distanceKm(point, listed) <= 3);
+    onChange({ ...value, location: point, ...(keep ? {} : { emirate: near.emirate, area: near.area }) });
+  };
+
   return (
     <div className="space-y-4">
-      <div>
-        <button
-          type="button"
-          onClick={locate}
-          disabled={loc.s === "busy"}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-iron bg-white px-4 py-2.5 text-sm font-semibold text-iron transition-colors hover:bg-band disabled:opacity-70 sm:w-auto"
-        >
-          {loc.s === "busy" ? <Spinner /> : <PinIcon className="size-4" />}
-          {loc.s === "busy" ? a("af.locating") : a("af.locate")}
-        </button>
-        <p
-          role={loc.s === "error" ? "alert" : "status"}
-          className={`mt-2 text-sm ${loc.s === "error" ? "text-plate-red-dark" : "text-plate-green"} ${loc.s === "idle" || loc.s === "busy" ? "sr-only" : ""}`}
-        >
-          {loc.s === "found" || loc.s === "error" ? loc.text : loc.s === "busy" ? a("af.locating") : ""}
-        </p>
-      </div>
+      <LocationPicker
+        value={value.location}
+        emirate={value.emirate}
+        area={value.area}
+        onPin={pin}
+        onUnpin={() => onChange({ ...value, location: undefined })}
+      >
+        <div className="mb-3">
+          <button
+            type="button"
+            onClick={locate}
+            disabled={loc.s === "busy"}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-iron bg-white px-4 py-2.5 text-sm font-semibold text-iron transition-colors hover:bg-band disabled:opacity-70 sm:w-auto"
+          >
+            {loc.s === "busy" ? <Spinner /> : <PinIcon className="size-4" />}
+            {loc.s === "busy" ? a("af.locating") : a("af.locate")}
+          </button>
+          <p role={loc.s === "error" ? "alert" : "status"} className={`mt-2 text-sm text-plate-red-dark ${loc.s === "error" ? "" : "sr-only"}`}>
+            {loc.s === "error" ? loc.text : loc.s === "busy" ? a("af.locating") : ""}
+          </p>
+        </div>
+      </LocationPicker>
 
       {showLabel && (
         <div role="radiogroup" aria-label={a("af.label")} className="flex flex-wrap items-center gap-2">
@@ -290,7 +312,7 @@ export function AddressForm({
             className={fieldInput}
             value={value.emirate}
             autoComplete="address-level1"
-            onChange={(e) => onChange({ ...value, emirate: e.target.value as Emirate, area: "" })}
+            onChange={(e) => onChange({ ...value, emirate: e.target.value as Emirate, area: "", location: undefined })}
           >
             {EMIRATES.map((em) => (
               <option key={em} value={em}>

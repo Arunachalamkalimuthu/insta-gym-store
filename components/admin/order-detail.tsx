@@ -19,6 +19,7 @@ import {
 } from "@/components/admin/icons";
 import { NEXT_ACTION, nextStatus } from "@/components/admin/dashboard-panels";
 import { OrderInvoice } from "@/components/admin/order-invoice";
+import { OrderLocation } from "@/components/admin/order-location";
 import { ProductThumb } from "@/components/admin/product-thumb";
 import { PAYMENT_LABEL, PaymentStatusPill, StatusPill } from "@/components/admin/status-pill";
 import { showToast } from "@/components/admin/toast";
@@ -191,7 +192,14 @@ export function OrderDetail({ id }: { id: string }) {
                 </span>
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{o.customer.name}</p>
-                  <p className="tabular text-sm text-steel">{o.customer.phone}</p>
+                  <p className="tabular flex flex-wrap items-center gap-x-2 text-sm text-steel">
+                    {o.customer.phone}
+                    {o.customer.phoneVerified && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#e5f6ec] px-1.5 py-0.5 text-[11px] font-semibold text-[#13693a]">
+                        <CheckIcon size={11} /> Phone verified
+                      </span>
+                    )}
+                  </p>
                   <p className="truncate text-sm text-steel">{o.customer.email}</p>
                 </div>
               </div>
@@ -226,6 +234,8 @@ export function OrderDetail({ id }: { id: string }) {
                 </p>
               </div>
             </Panel>
+
+            <OrderLocation order={o} />
 
             <Panel title="Payment">
               <div className="flex items-center gap-3 text-sm">
