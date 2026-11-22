@@ -125,9 +125,19 @@ interface CartState {
 }
 const cartStore = createStore<CartState>(CART_KEY, () => ({ lines: [], couponCode: null, open: false }));
 
+// Order numbers placed from this browser, newest first, so a guest can track them without
+// typing the mobile number again.
+const isIdList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+const placedStore = createStore<string[]>("insta-gym-demo-placed", () => [], isIdList);
+
 // ---------------- hooks ----------------
 export function useDemoData(): DemoData {
   return useSyncExternalStore(dataStore.subscribe, dataStore.getSnapshot, dataStore.getServerSnapshot);
+}
+
+/** Order numbers placed from this browser, newest first. */
+export function usePlacedHere(): string[] {
+  return useSyncExternalStore(placedStore.subscribe, placedStore.getSnapshot, placedStore.getServerSnapshot);
 }
 
 export function useCart(): CartState {
@@ -351,6 +361,7 @@ export function placeOrder(input: CheckoutInput): Order {
       }),
     })),
   }));
+  placedStore.update((ids) => [order.id, ...ids.filter((x) => x !== order.id)].slice(0, 50));
   cart.clear();
   return order;
 }
