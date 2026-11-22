@@ -1,0 +1,340 @@
+import type { DietPlan, Meal, MealDay } from "@/lib/content";
+
+// m(time, name, "item | item", kcal, protein)
+const m = (time: string, name: string, items: string, kcal: number, protein: number): Meal => ({
+  time,
+  name,
+  items: items.split(" | "),
+  kcal,
+  protein,
+});
+const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const days = (all: Meal[][]): MealDay[] => all.map((meals, i) => ({ day: i + 1, label: WEEK[i], meals }));
+
+const NOTE =
+  "Talk to your doctor before starting if you are pregnant or breastfeeding, under 18, have diabetes, kidney disease or a history of disordered eating, or take regular medication. This plan is general guidance, not medical advice.";
+
+const leanCut = days([
+  [
+    m("07:30", "Breakfast", "Foul medames with a boiled egg | Half a wholewheat khubz | Cucumber and tomato", 380, 24),
+    m("10:30", "Snack", "Greek yoghurt, 200 g | 1 tbsp chia seeds | Handful of berries", 200, 21),
+    m("13:30", "Lunch", "Grilled chicken breast, 150 g | Brown rice, 120 g cooked | Fattoush with 1 tsp olive oil", 520, 48),
+    m("16:30", "Snack", "Whey isolate shake in water | 1 apple", 190, 26),
+    m("20:00", "Dinner", "Grilled hammour, 180 g | Sauteed spinach and garlic | Roast sweet potato, 150 g", 470, 42),
+  ],
+  [
+    m("07:30", "Breakfast", "3-egg omelette with spinach and mushrooms | 1 slice wholegrain toast", 360, 26),
+    m("10:30", "Snack", "Labneh, 100 g, with cucumber sticks | 6 almonds", 190, 10),
+    m("13:30", "Lunch", "Chicken shish tawook, 160 g | Tabbouleh | Grilled tomato and onion | Half a pitta", 500, 45),
+    m("16:30", "Snack", "Whey isolate shake in water | 1 banana", 220, 26),
+    m("20:00", "Dinner", "Lean beef kofta, 150 g | Grilled courgette and aubergine | Salad with lemon", 460, 38),
+  ],
+  [
+    m("07:30", "Breakfast", "Overnight oats, 50 g oats | 1 scoop whey | Cinnamon and half a banana", 390, 32),
+    m("10:30", "Snack", "2 boiled eggs | Cherry tomatoes", 170, 13),
+    m("13:30", "Lunch", "Tuna and chickpea salad | Olive oil and lemon dressing, 1 tsp | Wholegrain wrap", 500, 44),
+    m("16:30", "Snack", "Cottage cheese, 150 g | Pineapple pieces", 160, 18),
+    m("20:00", "Dinner", "Chicken machboos, light: 150 g chicken, 120 g brown rice, extra vegetables", 520, 45),
+  ],
+  [
+    m("07:30", "Breakfast", "Shakshuka with 2 eggs | Half a wholewheat khubz", 360, 20),
+    m("10:30", "Snack", "Whey isolate shake in water | 3 dates", 220, 25),
+    m("13:30", "Lunch", "Grilled hammour, 180 g | Basmati rice, 100 g cooked | Steamed broccoli", 480, 44),
+    m("16:30", "Snack", "Greek yoghurt, 150 g | Walnuts, 10 g", 180, 17),
+    m("20:00", "Dinner", "Chicken and vegetable stir-fry | Cauliflower rice | Soy sauce, low salt", 400, 42),
+  ],
+  [
+    m("07:30", "Breakfast", "Greek yoghurt bowl, 250 g | Oats, 30 g | Berries | 1 tsp honey", 340, 28),
+    m("10:30", "Snack", "Boiled egg | Carrot and cucumber sticks | Hummus, 2 tbsp", 190, 11),
+    m("13:30", "Lunch", "Lamb kebab, lean, 130 g | Grilled vegetables | Tabbouleh | Half a pitta", 520, 38),
+    m("16:30", "Snack", "Protein bar, low sugar", 200, 20),
+    m("20:00", "Dinner", "Baked salmon, 150 g | Asparagus | New potatoes, 120 g", 500, 38),
+  ],
+  [
+    m("08:30", "Brunch", "Veggie omelette, 3 eggs | Avocado, quarter | 1 slice wholegrain toast", 420, 25),
+    m("12:00", "Snack", "Whey isolate shake in water | Orange", 200, 26),
+    m("15:00", "Lunch", "Grilled chicken salad bowl | Chickpeas, 80 g | Olive oil, 1 tsp", 480, 45),
+    m("18:00", "Snack", "Cottage cheese, 150 g | Cucumber", 140, 17),
+    m("21:00", "Dinner", "Grilled prawns, 180 g | Brown rice, 100 g cooked | Sauteed greens", 440, 40),
+  ],
+  [
+    m("08:30", "Breakfast", "Foul with olive oil, small portion | 2 boiled eggs | Tomato and mint", 380, 26),
+    m("11:30", "Snack", "Greek yoghurt, 200 g | Berries", 160, 20),
+    m("14:00", "Lunch", "Roast chicken thigh, skinless, 170 g | Roast vegetables | Quinoa, 100 g cooked", 540, 46),
+    m("17:00", "Snack", "Whey isolate shake in water | Rice cake", 190, 25),
+    m("20:00", "Dinner", "Lentil soup | Grilled fish, 150 g | Green salad", 430, 40),
+  ],
+]);
+
+const muscleGain = days([
+  [
+    m("07:00", "Breakfast", "4-egg omelette with cheese | Foul medames, 150 g | 2 slices wholegrain toast | 1 banana", 760, 44),
+    m("10:30", "Snack", "Greek yoghurt, 250 g | Granola, 40 g | Honey, 1 tsp", 390, 26),
+    m("13:30", "Lunch", "Grilled chicken breast, 200 g | Basmati rice, 200 g cooked | Roast vegetables | Olive oil, 1 tbsp", 780, 58),
+    m("17:00", "Pre-workout", "Whey shake in milk | 1 banana | 4 dates", 480, 36),
+    m("20:30", "Dinner", "Lamb kofta, 180 g | Bulgur, 150 g cooked | Fattoush | Hummus, 3 tbsp", 760, 50),
+  ],
+  [
+    m("07:00", "Breakfast", "Oats, 80 g, cooked in milk | 1 scoop whey | Peanut butter, 1 tbsp | Berries", 640, 45),
+    m("10:30", "Snack", "Tuna sandwich on wholegrain bread | 1 apple", 430, 32),
+    m("13:30", "Lunch", "Chicken machboos: 200 g chicken, 220 g brown rice, vegetables", 820, 56),
+    m("17:00", "Pre-workout", "Rice cakes with honey | Whey shake in water", 360, 28),
+    m("20:30", "Dinner", "Grilled hammour, 220 g | Sweet potato, 250 g | Steamed greens | Olive oil, 1 tsp", 640, 52),
+  ],
+  [
+    m("07:00", "Breakfast", "Shakshuka with 3 eggs | Wholewheat khubz | Labneh, 60 g", 680, 38),
+    m("10:30", "Snack", "Casein or whey shake in milk | Handful of almonds, 25 g", 420, 38),
+    m("13:30", "Lunch", "Beef and vegetable stir-fry, 180 g beef | Egg noodles, 200 g cooked", 800, 52),
+    m("17:00", "Pre-workout", "Banana | Protein bar", 400, 22),
+    m("20:30", "Dinner", "Chicken shish tawook, 220 g | Basmati rice, 180 g cooked | Tabbouleh | Garlic sauce, 1 tbsp", 760, 58),
+  ],
+  [
+    m("07:00", "Breakfast", "Protein pancakes: 2 eggs, 60 g oats, 1 scoop whey | Banana | Maple syrup, 1 tsp", 650, 42),
+    m("10:30", "Snack", "Cottage cheese, 200 g | Pineapple | Walnuts, 20 g", 360, 28),
+    m("13:30", "Lunch", "Grilled salmon, 200 g | Couscous, 180 g cooked | Roast vegetables", 800, 52),
+    m("17:00", "Pre-workout", "Whey shake in milk | 5 dates", 450, 34),
+    m("20:30", "Dinner", "Lamb chops, lean, 200 g | Rice with vermicelli, 180 g | Cucumber and yoghurt salad", 780, 48),
+  ],
+  [
+    m("07:00", "Breakfast", "Foul, tamis and 3 boiled eggs | Wholewheat khubz | Tahini, 1 tbsp", 700, 40),
+    m("10:30", "Snack", "Greek yoghurt, 250 g | Banana | Honey, 1 tsp", 340, 24),
+    m("13:30", "Lunch", "Chicken biryani, home style: 200 g chicken, 220 g rice | Raita", 850, 56),
+    m("17:00", "Pre-workout", "Whey shake in water | Bagel, plain, half", 380, 30),
+    m("20:30", "Dinner", "Beef steak, 200 g | Baked potato, 250 g | Green beans | Olive oil, 1 tsp", 740, 54),
+  ],
+  [
+    m("08:30", "Brunch", "Omelette with 4 eggs, feta and spinach | 2 slices toast | Avocado, half", 780, 42),
+    m("12:00", "Snack", "Whey shake in milk | Granola bar", 460, 34),
+    m("15:00", "Lunch", "Chicken wrap: 200 g chicken, 2 wholewheat wraps, hummus, salad | Fruit", 780, 52),
+    m("18:30", "Snack", "Greek yoghurt, 200 g | Almonds, 25 g | Dates, 3", 420, 22),
+    m("21:00", "Dinner", "Grilled hammour, 200 g | Brown rice, 200 g cooked | Sauteed vegetables", 620, 50),
+  ],
+  [
+    m("08:30", "Breakfast", "Oats, 80 g, with milk, banana and peanut butter | 2 boiled eggs", 720, 36),
+    m("12:00", "Snack", "Tuna and avocado on wholegrain toast", 420, 30),
+    m("15:00", "Lunch", "Slow-cooked lamb with rice, 160 g lamb, 220 g rice | Salad", 860, 48),
+    m("18:30", "Snack", "Whey shake in milk | Banana", 380, 32),
+    m("21:00", "Dinner", "Chicken and vegetable curry, 200 g chicken | Basmati rice, 150 g cooked", 640, 50),
+  ],
+]);
+
+const ramadanFit = days([
+  [
+    m("18:00", "Iftar", "3 dates | Water | Lentil soup (shorba), 1 bowl | 1 glass laban", 330, 12),
+    m("18:45", "Main meal", "Chicken machboos: 180 g chicken, 150 g brown rice | Fattoush | Water", 640, 48),
+    m("21:30", "Post-workout", "Whey isolate shake in water or milk | 1 banana", 270, 28),
+    m("23:00", "Late snack", "Labneh, 80 g | Cucumber and tomato | Half a khubz", 240, 11),
+    m("03:45", "Suhoor", "Foul with olive oil | 2 boiled eggs | Oats with milk, 40 g | Water, 500 ml", 620, 36),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Vegetable soup | 1 glass laban", 300, 10),
+    m("18:45", "Main meal", "Grilled hammour, 200 g | Basmati rice, 130 g cooked | Roast vegetables", 600, 50),
+    m("21:30", "Post-workout", "Whey isolate shake | 2 dates", 230, 26),
+    m("23:00", "Late snack", "Greek yoghurt, 200 g | Walnuts, 15 g", 230, 20),
+    m("03:45", "Suhoor", "Omelette with 3 eggs and vegetables | Wholegrain bread | Avocado, quarter | Water", 600, 30),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Lentil soup | Small samosa, baked", 340, 12),
+    m("18:45", "Main meal", "Lamb kofta, 170 g | Bulgur, 150 g cooked | Tabbouleh | Yoghurt", 680, 46),
+    m("21:30", "Light movement", "Optional 30-minute walk. Whey isolate shake if you trained", 160, 25),
+    m("23:00", "Late snack", "Cottage cheese, 150 g | Fruit", 170, 18),
+    m("03:45", "Suhoor", "Overnight oats with whey, chia and berries | Boiled egg | Water", 580, 38),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Chicken and vegetable soup | Laban", 330, 18),
+    m("18:45", "Main meal", "Chicken shish tawook, 200 g | Brown rice, 150 g | Grilled vegetables | Hummus, 2 tbsp", 700, 54),
+    m("21:30", "Post-workout", "Whey isolate shake | Banana", 270, 27),
+    m("23:00", "Late snack", "Labneh, 80 g | Cucumber | Almonds, 15 g", 230, 10),
+    m("03:45", "Suhoor", "Shakshuka with 2 eggs | Wholewheat khubz | Labneh, 50 g | Water", 580, 28),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Lentil soup | Laban", 320, 12),
+    m("18:45", "Main meal", "Grilled salmon, 180 g | Sweet potato, 200 g | Green salad with olive oil", 640, 44),
+    m("21:30", "Post-workout", "Whey isolate shake | 2 dates", 230, 26),
+    m("23:00", "Late snack", "Greek yoghurt, 200 g | Honey, 1 tsp", 190, 20),
+    m("03:45", "Suhoor", "Foul and egg wrap | Oats with milk, 40 g | Water, 500 ml", 600, 34),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Vegetable shorba | Laban", 300, 11),
+    m("18:45", "Main meal", "Chicken machboos: 180 g chicken, 150 g rice | Salad | Yoghurt", 660, 50),
+    m("21:30", "Post-workout", "Whey isolate shake | Banana", 270, 27),
+    m("23:00", "Late snack", "Cottage cheese, 150 g | Cucumber | 6 almonds", 190, 19),
+    m("03:45", "Suhoor", "Omelette, 3 eggs | Wholegrain bread | Hummus | Fruit | Water", 590, 32),
+  ],
+  [
+    m("18:00", "Iftar", "3 dates | Water | Lentil soup | Laban", 320, 12),
+    m("18:45", "Main meal", "Grilled hammour, 200 g | Rice, 130 g cooked | Roast vegetables | Fattoush", 620, 50),
+    m("21:30", "Post-workout", "Whey isolate shake | Date", 210, 25),
+    m("23:00", "Late snack", "Greek yoghurt, 200 g | Walnuts, 15 g", 230, 20),
+    m("03:45", "Suhoor", "Foul with olive oil | 2 boiled eggs | Wholewheat khubz | Water", 580, 32),
+  ],
+]).map((d) => ({ ...d, meals: [d.meals[4], ...d.meals.slice(0, 4)] })); // suhoor opens each fasting day
+
+const plantPower = days([
+  [
+    m("07:30", "Breakfast", "Tofu and vegetable scramble | 2 slices wholegrain toast | Avocado, quarter", 480, 30),
+    m("10:30", "Snack", "Greek yoghurt or soy yoghurt, 250 g | Chia | Berries", 260, 22),
+    m("13:30", "Lunch", "Chickpea and lentil dal, large bowl | Brown rice, 150 g cooked | Cucumber raita", 720, 34),
+    m("16:30", "Snack", "Pea and rice protein shake | Banana | Peanut butter, 1 tbsp", 390, 30),
+    m("20:00", "Dinner", "Grilled halloumi, 100 g | Quinoa, 150 g cooked | Roast vegetables | Tahini dressing", 650, 34),
+  ],
+  [
+    m("07:30", "Breakfast", "Oats, 70 g, with soy milk | Pea protein, 1 scoop | Walnuts and berries", 560, 38),
+    m("10:30", "Snack", "Hummus, 4 tbsp, with carrot and cucumber sticks | Half a pitta", 260, 11),
+    m("13:30", "Lunch", "Baked falafel, 5 pieces | Wholewheat wrap | Salad | Tahini | Edamame, 80 g", 700, 32),
+    m("16:30", "Snack", "Boiled eggs, 2 | Fruit", 220, 13),
+    m("20:00", "Dinner", "Tempeh stir-fry, 150 g | Brown rice, 150 g cooked | Mixed vegetables", 640, 38),
+  ],
+  [
+    m("07:30", "Breakfast", "Foul medames with 2 eggs | Wholewheat khubz | Tomato and cucumber", 520, 30),
+    m("10:30", "Snack", "Protein shake, plant based | 4 dates", 300, 26),
+    m("13:30", "Lunch", "Paneer tikka, 150 g | Chana masala | Brown rice, 120 g cooked", 740, 40),
+    m("16:30", "Snack", "Greek yoghurt, 200 g | Almonds, 20 g", 250, 22),
+    m("20:00", "Dinner", "Lentil and vegetable soup | Falafel bowl: quinoa, salad, hummus", 600, 28),
+  ],
+  [
+    m("07:30", "Breakfast", "Shakshuka with 2 eggs | Wholewheat khubz | Labneh, 50 g", 520, 28),
+    m("10:30", "Snack", "Soy yoghurt, 200 g | Granola, 30 g", 260, 14),
+    m("13:30", "Lunch", "Black bean and sweet potato burrito bowl | Brown rice | Avocado | Salsa", 720, 28),
+    m("16:30", "Snack", "Plant protein shake | Banana", 280, 24),
+    m("20:00", "Dinner", "Tofu and vegetable curry, 200 g tofu | Basmati rice, 150 g cooked", 660, 36),
+  ],
+  [
+    m("07:30", "Breakfast", "Protein pancakes: oats, banana, 1 scoop pea protein | Berries", 500, 32),
+    m("10:30", "Snack", "Edamame, 120 g | Fruit", 250, 16),
+    m("13:30", "Lunch", "Mujaddara (lentils and rice) | Yoghurt salad | Pickled vegetables | Pitta", 700, 28),
+    m("16:30", "Snack", "Cottage cheese, 150 g | Walnuts, 15 g", 230, 19),
+    m("20:00", "Dinner", "Halloumi and vegetable skewers | Bulgur, 150 g cooked | Tabbouleh", 640, 32),
+  ],
+  [
+    m("08:30", "Brunch", "Egg and spinach omelette, 3 eggs | Avocado toast | Fruit", 620, 32),
+    m("12:00", "Snack", "Plant protein shake | Dates, 3", 290, 25),
+    m("15:00", "Lunch", "Chickpea and quinoa salad | Feta, 40 g | Roast vegetables | Olive oil", 680, 30),
+    m("18:00", "Snack", "Hummus and pitta | Carrot sticks", 280, 10),
+    m("21:00", "Dinner", "Tempeh, 150 g, with peanut sauce | Rice noodles | Greens", 640, 36),
+  ],
+  [
+    m("08:30", "Breakfast", "Overnight oats with soy milk, pea protein and chia | Banana", 540, 34),
+    m("12:00", "Snack", "Boiled eggs, 2 | Cucumber and hummus", 270, 17),
+    m("15:00", "Lunch", "Palak paneer, 150 g paneer | Brown rice, 150 g cooked | Dal, small bowl", 780, 40),
+    m("18:00", "Snack", "Plant protein shake | Apple", 260, 24),
+    m("20:30", "Dinner", "Lentil kofta | Couscous, 150 g cooked | Roast vegetables | Yoghurt", 600, 28),
+  ],
+]);
+
+const base = { status: "published" as const, note: NOTE };
+
+export const SEED_PLANS: DietPlan[] = [
+  {
+    ...base,
+    slug: "lean-cut",
+    name: "Lean cut",
+    goal: "fat-loss",
+    goalLabel: "Fat loss",
+    durationWeeks: 8,
+    kcalRange: [1600, 1900],
+    macros: { protein: 38, carbs: 32, fat: 30 },
+    price: 149,
+    priceCoached: 349,
+    summary: "A steady 8-week deficit built on high-protein Gulf staples: grilled fish, chicken, foul and labneh, with rice and bread kept to measured portions.",
+    audience: [
+      "You want to lose 0.4 to 0.7 kg a week without crash dieting",
+      "You train 3 to 5 times a week and want to keep your muscle",
+      "You eat out or order in sometimes and need meals that still fit",
+    ],
+    includes: [
+      "7-day meal plan with times, portions, calories and protein",
+      "Weekly grocery list for UAE supermarkets",
+      "Eating-out guide for shawarma, grills and mandi",
+      "Swap list so you can repeat days you like",
+      "Printable PDF-style plan page you can keep",
+    ],
+    days: leanCut,
+    recommendedProductIds: ["insta-whey-isolate", "northpeak-omega-3", "dune-l-carnitine", "pureform-daily-multi"],
+    cover: "/diet/lean-cut.jpg",
+  },
+  {
+    ...base,
+    slug: "muscle-gain",
+    name: "Muscle gain",
+    goal: "muscle",
+    goalLabel: "Lean bulk",
+    durationWeeks: 8,
+    kcalRange: [2800, 3200],
+    macros: { protein: 28, carbs: 47, fat: 25 },
+    price: 149,
+    priceCoached: 349,
+    summary: "A lean bulk with a modest surplus: big breakfasts, a pre-workout meal and enough protein across five feedings to support steady muscle gain.",
+    audience: [
+      "You are training with weights and want to add size without gaining much fat",
+      "You struggle to eat enough and need meals that are easy to hit",
+      "You want a clear target for the weeks you push hard in the gym",
+    ],
+    includes: [
+      "7-day meal plan with times, portions, calories and protein",
+      "Pre- and post-workout meal timing",
+      "Weekly grocery list for UAE supermarkets",
+      "Tips for hitting calories on busy days",
+      "Printable plan page you can keep",
+    ],
+    days: muscleGain,
+    recommendedProductIds: ["forgeline-gold-whey", "insta-creatine-monohydrate", "insta-lean-gainer", "atlas-serious-mass"],
+    cover: "/diet/muscle-gain.jpg",
+  },
+  {
+    ...base,
+    slug: "ramadan-fit",
+    name: "Ramadan fit",
+    goal: "ramadan",
+    goalLabel: "Fasting and training",
+    durationWeeks: 4,
+    kcalRange: [1900, 2300],
+    macros: { protein: 30, carbs: 42, fat: 28 },
+    price: 129,
+    priceCoached: 249,
+    summary: "Eat and train around fasting. Iftar with dates and soup, a proper meal after prayer, a post-workout shake and a slow-digesting suhoor.",
+    audience: [
+      "You are fasting and want to keep your strength and muscle",
+      "You train after iftar or after taraweeh and need to time meals around it",
+      "You want to stay hydrated and avoid the energy crash before suhoor",
+    ],
+    includes: [
+      "7-day suhoor, iftar and post-taraweeh meal plan",
+      "Hydration schedule from sunset to dawn",
+      "Training timing guide for the fasting month",
+      "Eid week transition guide",
+      "Printable plan page you can keep",
+    ],
+    days: ramadanFit,
+    recommendedProductIds: ["dune-eaa-hydrate", "insta-whey-isolate", "pureform-magnesium", "dune-casein-night"],
+    cover: "/diet/ramadan-fit.jpg",
+  },
+  {
+    ...base,
+    slug: "plant-power",
+    name: "Plant power",
+    goal: "plant",
+    goalLabel: "Vegetarian performance",
+    durationWeeks: 6,
+    kcalRange: [2200, 2600],
+    macros: { protein: 24, carbs: 49, fat: 27 },
+    price: 149,
+    priceCoached: 329,
+    summary: "Vegetarian meals that still hit your protein target, using lentils, chickpeas, paneer, halloumi, tofu, tempeh, eggs and a plant protein shake.",
+    audience: [
+      "You eat vegetarian and train hard, and want a clear protein plan",
+      "You want familiar flavours: dal, falafel, hummus, paneer and mujaddara",
+      "You want to cut down on meat without losing performance",
+    ],
+    includes: [
+      "7-day vegetarian meal plan with times, portions, calories and protein",
+      "Protein sources chart for vegetarians",
+      "Weekly grocery list for UAE supermarkets",
+      "B12, iron and omega-3 guidance",
+      "Printable plan page you can keep",
+    ],
+    days: plantPower,
+    recommendedProductIds: ["pureform-vegan-protein", "pureform-daily-multi", "northpeak-omega-3", "insta-creatine-monohydrate"],
+    cover: "/diet/plant-power.jpg",
+  },
+];

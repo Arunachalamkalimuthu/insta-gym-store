@@ -1,26 +1,100 @@
 @import "tailwindcss";
 
+/*
+  Insta Gym — "chalk & iron".
+  Chalk-white floor, graphite ink, and the four competition-plate colours.
+  Plate red is the only action colour; blue/yellow/green only mark categories.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --chalk: #f3f4f1;
+  --paper: #ffffff;
+  --iron: #1a1d21;
+  --steel: #5f656c;
+  --rule: #d9dcd6;
+  --rubber: #2a2e33;
+  --plate-red: #d7262e;
+  --plate-red-dark: #b01d24;
+  --plate-blue: #1f4fbf;
+  --plate-yellow: #f2c230;
+  --plate-green: #1e9a55;
+  --band: #f5f6f7;
+  --line: #e6e8eb;
+  --amber: #f5a524;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-chalk: var(--chalk);
+  --color-paper: var(--paper);
+  --color-iron: var(--iron);
+  --color-steel: var(--steel);
+  --color-rule: var(--rule);
+  --color-rubber: var(--rubber);
+  --color-plate-red: var(--plate-red);
+  --color-plate-red-dark: var(--plate-red-dark);
+  --color-plate-blue: var(--plate-blue);
+  --color-plate-yellow: var(--plate-yellow);
+  --color-plate-green: var(--plate-green);
+  --color-band: var(--band);
+  --color-line: var(--line);
+  --color-amber: var(--amber);
+  --font-sans: var(--font-archivo), var(--font-plex-arabic), system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-archivo), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--chalk);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--chalk);
+  color: var(--iron);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+
+/* Condensed, heavy display type: the voice of a supplement tub label. */
+.display {
+  font-family: var(--font-archivo), var(--font-plex-arabic), sans-serif;
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+html[lang="ar"] .display {
+  font-family: var(--font-plex-arabic), sans-serif;
+  font-stretch: 100%;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal rails scroll inside their own container, scrollbar hidden. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--plate-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

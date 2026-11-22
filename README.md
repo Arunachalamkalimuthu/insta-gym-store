@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Insta Gym — store, gym and coaching demo
 
-## Getting Started
+A clickable demo of the Insta Gym website (UAE): a supplement store, gym membership, live classes, 1:1 video coaching,
+diet plans and a blog, plus the admin back office.
+**Everything is sample data in the browser.** There is no database, no real payments, and no real login.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build && npm start   # or: npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Website: http://localhost:3000
+- Admin: http://localhost:3000/admin (demo sign-in is prefilled; any email/password works)
+- Customer account: on the sign-in page use **"Use demo account"** (Layla Hassan, with saved addresses and orders),
+  or create an account.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What the demo covers
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Shop (English + Arabic/RTL):** banner slider, deals with countdown, categories, brands, product pages with
+flavour/size variants and a supplement-facts panel, instant search preview, cart drawer, discount codes
+(`INSTA10`, `WELCOME25`, `FREESHIP`), checkout with saved addresses / new UAE address (emirate + area search +
+"Use my current location"), cash on delivery / card / Tabby (simulated), order confirmation and tracking.
 
-## Learn More
+**Gym and services:**
+- **Join the gym** (`/join`): plans, facilities, free day pass, online sign-up with a digital membership card.
+- **Live classes** (`/classes`): 14-day schedule, live online or at the gym, Live Pass, booking, a mock live room.
+- **Online coaching** (`/coaching`): trainer profiles, slot booking, a mock video-call room (camera only on request).
+- **Diet plans** (`/diet-plans`): calorie and macro calculator, 4 plans with 7-day menus, purchase, "My diet plans".
+- **Blog** (`/blog`): articles with product callouts.
+- **Accounts** (`/account`): sign up / sign in, orders, address book, profile, links to bookings and plans.
 
-To learn more about Next.js, take a look at the following resources:
+**Admin:** dashboard with period comparisons, orders (status flow, bulk confirm, printable tax invoice), products
+(photos, variants, stock), customers, discounts, live classes, coaching bookings, members and trial passes,
+blog posts and diet plans, settings, and "Reset demo data".
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The website and admin share data through `localStorage` in the same browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How it's built
 
-## Deploy on Vercel
+- Next.js 16 (App Router) + Tailwind 4, TypeScript. No backend.
+- `lib/store.ts` — browser store (`createPersistentStore` + `useSyncExternalStore`); every feature keeps its own
+  `insta-gym-demo-*` key. This is the seam to replace with real API calls.
+- `lib/mock-data.ts` (catalog, orders), `lib/auth.ts` (demo accounts, SHA-256 password hashes), `lib/classes.ts`,
+  `lib/coaching.ts`, `lib/content.ts`, `lib/membership.ts`, `lib/uae-areas.ts`.
+- `lib/i18n.ts` plus per-feature `strings.ts` files — English and Arabic interface text.
+- Logo: vector "Plate G" mark in `components/brand/logo.tsx` (favicon: `app/icon.svg`).
+- Photos: generated with Canva (fictional brands), in `public/products`, `public/banners`, `public/classes`,
+  `public/trainers`, `public/diet`, `public/blog`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Not real yet
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Database and API, real auth, payment gateway (Telr / Network International / Tabby), courier integration, emails /
+WhatsApp notifications, real video calls and live streaming, Arabic product content, SEO, hosting.
