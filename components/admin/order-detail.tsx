@@ -27,6 +27,7 @@ import { Breadcrumb, btnPrimary, btnSecondary, cardCls, Loading, PageHeader, Pan
 import { aed, formatDate, ORDER_STATUS_LABEL, vatIncluded } from "@/lib/format";
 import { catalog, useDemoData, useHydrated } from "@/lib/store";
 import type { OrderStatus } from "@/lib/types";
+import { adminProductPath } from "@/lib/routes";
 
 const STATUS_ICON: Record<OrderStatus, ReactNode> = {
   placed: <ReceiptIcon size={14} />,
@@ -126,7 +127,7 @@ export function OrderDetail({ id }: { id: string }) {
                       <ProductThumb product={p} flavour={i.variantLabel.split(" · ")[0]} size="size-16" />
                       <div className="min-w-0 flex-1">
                         {p ? (
-                          <Link href={`/admin/products/${p.id}`} className="block truncate text-sm font-semibold hover:underline">
+                          <Link href={adminProductPath(p.id)} className="block truncate text-sm font-semibold hover:underline">
                             {i.name}
                           </Link>
                         ) : (
