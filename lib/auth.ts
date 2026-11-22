@@ -2,6 +2,9 @@
 
 // Demo customer accounts, kept in this browser only. Passwords are stored as SHA-256 hashes
 // (still a demo: a real build moves all of this to a server with proper auth).
+// Mobile numbers are confirmed with one-time codes from ./otp: functions that need a verified
+// number take the single-use ticket returned by verifyCode.
+import { consumeTicket, formatUaeMobile, phoneKey } from "./otp";
 import { createPersistentStore, usePersistentStore } from "./store";
 import type { Emirate, GeoPoint } from "./types";
 
@@ -26,12 +29,12 @@ export interface User {
   email: string; // stored lower-case
   phone: string;
   phoneVerified?: boolean; // confirmed with a one-time code
-  passwordHash: string;
+  passwordHash: string; // "" for accounts that only sign in with a code sent to their mobile
   createdAt: string; // ISO
   addresses: SavedAddress[];
 }
 
-export type PublicUser = Omit<User, "passwordHash">;
+export type PublicUser = Omit<User, "passwordHash"> & { hasPassword: boolean };
 
 interface AuthState {
   users: User[];
@@ -123,9 +126,8 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 const strip = (u: User): PublicUser => {
-  const { passwordHash: _omit, ...rest } = u;
-  void _omit;
-  return rest;
+  const { passwordHash, ...rest } = u;
+  return { ...rest, hasPassword: passwordHash !== "" };
 };
 
 const newId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -143,19 +145,80 @@ export function getCurrentUser(): PublicUser | null {
   return u ? strip(u) : null;
 }
 
-export type AuthResult = { ok: true; user: PublicUser } | { ok: false; reason: string };
+/** Why an auth call failed, so the interface can show its own (translated) message. */
+export type AuthError =
+  | "email-taken"
+  | "phone-taken"
+  | "no-account"
+  | "bad-credentials"
+  | "password-short"
+  | "no-password"
+  | "verification-expired"
+  | "signed-out";
 
-export async function signUp(input: { name: string; email: string; phone: string; password: string }): Promise<AuthResult> {
+export type AuthResult = { ok: true; user: PublicUser } | { ok: false; code: AuthError; reason: string };
+
+const fail = (code: AuthError, reason: string): { ok: false; code: AuthError; reason: string } => ({ ok: false, code, reason });
+
+const MSG = {
+  emailTaken: "An account with this email already exists. Sign in instead.",
+  phoneTaken: "An account already uses this mobile number. Sign in with it instead.",
+  expired: "Your verification code has expired. Send a new code and try again.",
+} as const;
+
+const userByEmail = (email: string) => authStore.get().users.find((u) => u.email === email.trim().toLowerCase());
+const userByPhone = (phone: string) => {
+  const key = phoneKey(phone);
+  return key.length === 9 ? authStore.get().users.find((u) => phoneKey(u.phone) === key) : undefined;
+};
+
+/** True when a registered account uses this email. */
+export const isEmailTaken = (email: string) => !!userByEmail(email);
+
+/** The account that uses this mobile number (compared by its last 9 digits), if any. */
+export function findUserByPhone(phone: string): PublicUser | null {
+  const u = userByPhone(phone);
+  return u ? strip(u) : null;
+}
+
+/** Email + password sign-up. `phoneTicket` proves the mobile number was verified (purpose "signup"). */
+export async function signUp(input: { name: string; email: string; phone: string; password: string; phoneTicket: string }): Promise<AuthResult> {
   const email = input.email.trim().toLowerCase();
-  if (authStore.get().users.some((u) => u.email === email))
-    return { ok: false, reason: "An account with this email already exists. Sign in instead." };
-  if (input.password.length < 8) return { ok: false, reason: "Use at least 8 characters for your password." };
+  if (userByEmail(email)) return fail("email-taken", MSG.emailTaken);
+  if (userByPhone(input.phone)) return fail("phone-taken", MSG.phoneTaken);
+  if (input.password.length < 8) return fail("password-short", "Use at least 8 characters for your password.");
+  const passwordHash = await hashPassword(input.password);
+  if (!consumeTicket(input.phoneTicket, input.phone, "signup")) return fail("verification-expired", MSG.expired);
   const user: User = {
     id: newId("u"),
     name: input.name.trim(),
     email,
-    phone: input.phone.trim(),
-    passwordHash: await hashPassword(input.password),
+    phone: formatUaeMobile(input.phone),
+    phoneVerified: true,
+    passwordHash,
+    createdAt: new Date().toISOString(),
+    addresses: [],
+  };
+  authStore.update((s) => ({ users: [...s.users, user], sessionUserId: user.id }));
+  return { ok: true, user: strip(user) };
+}
+
+/**
+ * Passwordless sign-up after the customer verified their number on the sign-in page.
+ * Accepts the "login" ticket that logInWithPhone left unused because no account had the number.
+ */
+export function signUpWithPhone(input: { name: string; email: string; phone: string; ticket: string }): AuthResult {
+  const email = input.email.trim().toLowerCase();
+  if (userByEmail(email)) return fail("email-taken", MSG.emailTaken);
+  if (userByPhone(input.phone)) return fail("phone-taken", MSG.phoneTaken);
+  if (!consumeTicket(input.ticket, input.phone, ["login", "signup"])) return fail("verification-expired", MSG.expired);
+  const user: User = {
+    id: newId("u"),
+    name: input.name.trim(),
+    email,
+    phone: formatUaeMobile(input.phone),
+    phoneVerified: true,
+    passwordHash: "",
     createdAt: new Date().toISOString(),
     addresses: [],
   };
@@ -164,20 +227,57 @@ export async function signUp(input: { name: string; email: string; phone: string
 }
 
 export async function logIn(emailRaw: string, password: string): Promise<AuthResult> {
-  const email = emailRaw.trim().toLowerCase();
-  const user = authStore.get().users.find((u) => u.email === email);
+  const user = userByEmail(emailRaw);
+  if (user && user.passwordHash === "") return fail("no-password", "This account signs in with a mobile number. Use the Mobile number tab.");
   const hash = await hashPassword(password);
-  if (!user || user.passwordHash !== hash) return { ok: false, reason: "That email and password don't match. Check both and try again." };
+  if (!user || user.passwordHash !== hash) return fail("bad-credentials", "That email and password don't match. Check both and try again.");
   authStore.update((s) => ({ ...s, sessionUserId: user.id }));
   return { ok: true, user: strip(user) };
+}
+
+/**
+ * Signs in with a verified mobile number (ticket purpose "login"). When no account has the
+ * number, returns code "no-account" and leaves the ticket unused for signUpWithPhone.
+ */
+export function logInWithPhone(phone: string, ticket: string): AuthResult {
+  const user = userByPhone(phone);
+  if (!user) return fail("no-account", "No account uses this mobile number yet.");
+  if (!consumeTicket(ticket, phone, "login")) return fail("verification-expired", MSG.expired);
+  authStore.update((s) => ({
+    ...s,
+    sessionUserId: user.id,
+    users: s.users.map((u) => (u.id === user.id ? { ...u, phoneVerified: true } : u)),
+  }));
+  return { ok: true, user: strip({ ...user, phoneVerified: true }) };
 }
 
 export function logOut() {
   authStore.update((s) => ({ ...s, sessionUserId: null }));
 }
 
-export function updateProfile(userId: string, patch: Partial<Pick<User, "name" | "phone">>) {
+/** Profile details that need no verification. The mobile number changes through changePhone. */
+export function updateProfile(userId: string, patch: Partial<Pick<User, "name">>) {
   authStore.update((s) => ({ ...s, users: s.users.map((u) => (u.id === userId ? { ...u, ...patch } : u)) }));
+}
+
+/** Sets a new (or re-confirms the current) mobile number after verification (ticket purpose "change-phone"). */
+export function changePhone(userId: string, newPhone: string, ticket: string): AuthResult {
+  const user = authStore.get().users.find((u) => u.id === userId);
+  if (!user) return fail("signed-out", "Sign in again to change your mobile number.");
+  const other = userByPhone(newPhone);
+  if (other && other.id !== userId) return fail("phone-taken", "Another account already uses this mobile number.");
+  if (!consumeTicket(ticket, newPhone, "change-phone")) return fail("verification-expired", MSG.expired);
+  const phone = formatUaeMobile(newPhone);
+  authStore.update((s) => ({ ...s, users: s.users.map((u) => (u.id === userId ? { ...u, phone, phoneVerified: true } : u)) }));
+  return { ok: true, user: strip({ ...user, phone, phoneVerified: true }) };
+}
+
+/** Marks the account's own number as verified after the customer confirmed it at checkout. */
+export function markPhoneVerified(userId: string, ticket: string): boolean {
+  const user = authStore.get().users.find((u) => u.id === userId);
+  if (!user || !consumeTicket(ticket, user.phone, "checkout")) return false;
+  authStore.update((s) => ({ ...s, users: s.users.map((u) => (u.id === userId ? { ...u, phoneVerified: true } : u)) }));
+  return true;
 }
 
 /** Adds or replaces an address. The first address, or one saved with isDefault, becomes the default. */
@@ -219,6 +319,17 @@ export function setDefaultAddress(userId: string, addressId: string) {
 /** For the admin customers page: registered accounts without password hashes. */
 export function useRegisteredUsers(): PublicUser[] {
   return usePersistentStore(authStore).users.map(strip);
+}
+
+/** Adds a password to an account that so far signed in only with mobile codes. */
+export async function setPassword(userId: string, newPassword: string): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const user = authStore.get().users.find((u) => u.id === userId);
+  if (!user) return { ok: false, reason: "Sign in again to add a password." };
+  if (user.passwordHash !== "") return { ok: false, reason: "This account already has a password. Change it instead." };
+  if (newPassword.length < 8) return { ok: false, reason: "Use at least 8 characters for your new password." };
+  const passwordHash = await hashPassword(newPassword);
+  authStore.update((s) => ({ ...s, users: s.users.map((u) => (u.id === userId ? { ...u, passwordHash } : u)) }));
+  return { ok: true };
 }
 
 /** Changes the password after checking the current one. */

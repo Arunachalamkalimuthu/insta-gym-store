@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddressForm } from "@/components/account/address-form";
 import { addressLines, emptyAddress, isEmail, normalizeNational, toSaved, validateAddress, type AddressErrors, type AddressValues } from "@/components/account/helpers";
+import { OtpDialog, VerifiedBadge } from "@/components/account/otp";
+import { useOtpText } from "@/components/account/otp-strings";
 import { useAcc, type AccKey } from "@/components/account/strings";
-import { saveAddress, useCurrentUser } from "@/lib/auth";
+import { markPhoneVerified, saveAddress, useCurrentUser } from "@/lib/auth";
 import { aed, computeTotals } from "@/lib/format";
 import { useLocale, type DictKey } from "@/lib/i18n";
+import { consumeTicket, phoneKey, startVerification, type RequestResult } from "@/lib/otp";
 import { placeOrder, useHydrated } from "@/lib/store";
 import type { PaymentMethod } from "@/lib/types";
 import { CheckoutSummary } from "./checkout-summary";
@@ -61,8 +64,12 @@ export function CheckoutForm() {
   const router = useRouter();
   const hydrated = useHydrated();
   const { a } = useAcc();
+  const { o } = useOtpText();
   const user = useCurrentUser();
   const [edits, setEdits] = useState<Partial<Contact>>({});
+  // Number (last 9 digits) confirmed with a code during this checkout, and the open code dialog.
+  const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
+  const [otp, setOtp] = useState<{ phone: string; start: RequestResult; thenPlace: boolean } | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [newAddr, setNewAddr] = useState<AddressValues>(emptyAddress());
   const [saveIt, setSaveIt] = useState(true);
@@ -83,6 +90,12 @@ export function CheckoutForm() {
     notes: edits.notes ?? "",
   };
   const emirate = selected ? selected.emirate : newAddr.emirate;
+
+  // The order's mobile must be verified: the signed-in customer's own verified number counts;
+  // any other number needs a code. Editing the number after verifying it asks again.
+  const phoneNine = uaeMobile(f.phone);
+  const accountVerified = !!user?.phoneVerified && !!phoneNine && phoneKey(user.phone) === phoneNine;
+  const phoneVerified = !!phoneNine && (accountVerified || verifiedKey === phoneNine);
 
   const zones = useCartView().data.settings.zones;
   const zone = zones.find((z) => z.emirate === emirate) ?? zones[0];
@@ -125,8 +138,8 @@ export function CheckoutForm() {
     );
   }
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  /** Checks the form and focuses the first problem. True when it can be submitted. */
+  const validate = (): boolean => {
     const req = t("checkout.required");
     const errs: ContactErrors = {};
     if (!f.name.trim()) errs.name = req;
@@ -142,9 +155,41 @@ export function CheckoutForm() {
     if (firstContact || firstAddr) {
       const target = firstContact ?? `co-${firstAddr}`;
       requestAnimationFrame(() => document.getElementById(target)?.focus());
+      return false;
+    }
+    return true;
+  };
+
+  const fullContactPhone = `+971 ${normalizeNational(f.phone)}`;
+
+  /** Sends a code to the contact number. With `thenPlace`, the order is placed right after it is verified. */
+  const openOtp = (thenPlace: boolean) => {
+    setOtp({ phone: fullContactPhone, start: startVerification(fullContactPhone, "checkout"), thenPlace });
+  };
+
+  const onPhoneVerified = (ticket: string) => {
+    if (!otp) return;
+    const nine = phoneKey(otp.phone);
+    // The signed-in customer's own number is now verified on their account too.
+    if (user && phoneKey(user.phone) === nine) markPhoneVerified(user.id, ticket);
+    else consumeTicket(ticket, otp.phone, "checkout");
+    setVerifiedKey(nine);
+    setOtp(null);
+    if (otp.thenPlace) place();
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    if (!phoneVerified) {
+      openOtp(true);
       return;
     }
-    const phone = `+971 ${normalizeNational(f.phone)}`;
+    place();
+  };
+
+  const place = () => {
+    const phone = fullContactPhone;
     const src = selected ?? newAddr;
     const flat = selected ? selected.flat : newAddr.flat.trim();
     const landmark = selected ? selected.landmark : newAddr.landmark.trim();
@@ -154,7 +199,7 @@ export function CheckoutForm() {
       saveAddress(user.id, toSaved({ ...newAddr, name: f.name, phone: normalizeNational(f.phone) }));
     }
     const order = placeOrder({
-      customer: { name: f.name.trim(), phone, email: f.email.trim() },
+      customer: { name: f.name.trim(), phone, email: f.email.trim(), phoneVerified: true },
       address: {
         emirate: src.emirate,
         area: src.area.trim(),
@@ -176,7 +221,8 @@ export function CheckoutForm() {
   const standardFee = feeFor("standard");
 
   return (
-    <form onSubmit={submit} noValidate className={`${wrap} py-8 lg:py-12`}>
+    <>
+      <form onSubmit={submit} noValidate className={`${wrap} py-8 lg:py-12`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="display text-4xl sm:text-5xl">{t("checkout.title")}</h1>
         {!user && (
@@ -241,7 +287,37 @@ export function CheckoutForm() {
                 </Field>
               </div>
               <Field id="phone" label={t("checkout.phone")} error={errors.phone}>
-                <input {...props("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="050 123 4567" dir="ltr" />
+                <div className="flex gap-2">
+                  <input
+                    {...props("phone")}
+                    className={`${inputCls} min-h-11 min-w-0 flex-1`}
+                    aria-describedby={errors.phone ? "phone-err" : "phone-hint"}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="050 123 4567"
+                    dir="ltr"
+                  />
+                  {phoneNine && !phoneVerified && (
+                    <button
+                      type="button"
+                      onClick={() => openOtp(false)}
+                      className="min-h-11 shrink-0 rounded-md border border-iron bg-white px-4 text-sm font-semibold text-iron transition-colors hover:bg-iron hover:text-white"
+                    >
+                      {o("co.verify")}
+                    </button>
+                  )}
+                </div>
+                <p id="phone-hint" className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-steel">
+                  {phoneVerified ? (
+                    <>
+                      <VerifiedBadge />
+                      {o("co.verifiedHint")}
+                    </>
+                  ) : (
+                    o("co.verifyHint")
+                  )}
+                </p>
               </Field>
               <Field id="email" label={t("checkout.email")} error={errors.email}>
                 <input {...props("email")} type="email" autoComplete="email" dir="ltr" />
@@ -403,6 +479,9 @@ export function CheckoutForm() {
           </div>
         </aside>
       </div>
-    </form>
+      </form>
+      {/* Outside the form so Enter in the code field can't submit the order. */}
+      <OtpDialog open={!!otp} phone={otp?.phone ?? ""} purpose="checkout" start={otp?.start ?? null} onVerified={onPhoneVerified} onClose={() => setOtp(null)} />
+    </>
   );
 }
