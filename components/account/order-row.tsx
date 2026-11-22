@@ -6,6 +6,7 @@ import { aed, formatDate } from "@/lib/format";
 import type { Order } from "@/lib/types";
 import { useAcc } from "./strings";
 import { StatusPill } from "./ui";
+import { orderPath } from "@/lib/routes";
 
 export function OrderRow({ order }: { order: Order }) {
   const { a } = useAcc();
@@ -13,7 +14,7 @@ export function OrderRow({ order }: { order: Order }) {
   return (
     <li>
       <Link
-        href={`/order/${order.id}`}
+        href={orderPath(order.id)}
         className="flex items-center gap-3 rounded-lg border border-line bg-white p-4 transition-colors hover:border-iron"
         aria-label={`${a("orders.view")} ${order.id}`}
       >

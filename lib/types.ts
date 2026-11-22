@@ -114,19 +114,26 @@ export interface OrderItem {
   qty: number;
 }
 
+/** A map pin (WGS84). */
+export interface GeoPoint {
+  lat: number;
+  lng: number;
+}
+
 export interface Address {
   emirate: Emirate;
   area: string;
   street: string;
   building: string;
   notes?: string;
+  location?: GeoPoint; // map pin the customer confirmed, for the courier
 }
 
 export interface Order {
   id: string; // e.g. IG-10234
   userId?: string; // set when placed while signed in
   createdAt: string; // ISO
-  customer: { name: string; phone: string; email: string };
+  customer: { name: string; phone: string; email: string; phoneVerified?: boolean };
   address: Address;
   items: OrderItem[];
   subtotal: number;

@@ -10,6 +10,7 @@ import { aed, formatDate } from "@/lib/format";
 import { customersFromOrders } from "@/lib/selectors";
 import { useRegisteredUsers } from "@/lib/auth";
 import { useDemoData, useHydrated } from "@/lib/store";
+import { adminOrderPath } from "@/lib/routes";
 
 function CustomersInner({ initialQ }: { initialQ: string }) {
   const hydrated = useHydrated();
@@ -107,7 +108,7 @@ function CustomersInner({ initialQ }: { initialQ: string }) {
                             <ul className="divide-y divide-line rounded-lg border border-line bg-white">
                               {theirs.map((o) => (
                                 <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
-                                  <Link href={`/admin/orders/${o.id}`} className="w-24 font-semibold text-plate-blue hover:underline">{o.id}</Link>
+                                  <Link href={adminOrderPath(o.id)} className="w-24 font-semibold text-plate-blue hover:underline">{o.id}</Link>
                                   <span className="w-28 text-steel">{formatDate(o.createdAt)}</span>
                                   <span className="tabular w-24 text-right">{aed(o.total)}</span>
                                   <StatusPill status={o.status} />

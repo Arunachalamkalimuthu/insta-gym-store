@@ -15,6 +15,7 @@ import { CheckoutSummary } from "./checkout-summary";
 import { PaymentBadges } from "./payment-badges";
 import { useCartView } from "./use-cart-view";
 import { btnPrimary, inputCls, Skeleton, uaeMobile, wrap } from "./ui";
+import { orderPath } from "@/lib/routes";
 
 interface Contact {
   name: string;
@@ -160,12 +161,13 @@ export function CheckoutForm() {
         street: src.street.trim(),
         building: [flat, src.building.trim()].filter(Boolean).join(", "),
         notes: notes || undefined,
+        location: src.location,
       },
       deliverySpeed: effSpeed,
       payment,
       userId: user?.id,
     });
-    router.push(`/order/${order.id}`);
+    router.push(orderPath(order.id));
   };
 
   const feeLabel = (fee: number) => (fee === 0 ? t("cart.free") : aed(fee));

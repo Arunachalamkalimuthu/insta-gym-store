@@ -8,6 +8,7 @@ import { btnPrimary, inputCls, lastNine, Skeleton, wrap } from "@/components/sho
 import { useLocale } from "@/lib/i18n";
 import { useDemoData } from "@/lib/store";
 import type { Order } from "@/lib/types";
+import { orderPath } from "@/lib/routes";
 
 function TrackForm() {
   const { t } = useLocale();
@@ -60,7 +61,7 @@ function TrackForm() {
         <section className="mt-8 rounded-lg border border-line bg-white p-5" aria-live="polite">
           <div className="mb-5 flex items-baseline justify-between gap-3">
             <h2 className="tabular text-2xl font-bold">{found.id}</h2>
-            <Link href={`/order/${found.id}`} className="text-sm font-semibold text-plate-red hover:underline">
+            <Link href={orderPath(found.id)} className="text-sm font-semibold text-plate-red hover:underline">
               {t("checkout.summary")}
             </Link>
           </div>

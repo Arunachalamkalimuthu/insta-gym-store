@@ -27,6 +27,7 @@ import {
 import { aed, formatDate, ORDER_STATUS_LABEL } from "@/lib/format";
 import { catalog, useDemoData, useHydrated } from "@/lib/store";
 import type { OrderStatus, PaymentMethod } from "@/lib/types";
+import { adminOrderPath } from "@/lib/routes";
 
 const TABS: (OrderStatus | "all")[] = ["all", "placed", "confirmed", "packed", "out-for-delivery", "delivered", "cancelled"];
 const PAGE_SIZE = 20;
@@ -217,14 +218,14 @@ export default function OrdersPage() {
                 {pageRows.map((o) => (
                   <tr
                     key={o.id}
-                    onClick={() => router.push(`/admin/orders/${o.id}`)}
+                    onClick={() => router.push(adminOrderPath(o.id))}
                     className={`${trHover} ${selected.has(o.id) ? "bg-[#fffafa]" : ""}`}
                   >
                     <td className={`${td} !pr-0`} onClick={(e) => e.stopPropagation()}>
                       <input type="checkbox" className={checkCls} aria-label={`Select order ${o.id}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} />
                     </td>
                     <td className={td}>
-                      <Link href={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold hover:underline">
+                      <Link href={adminOrderPath(o.id)} onClick={(e) => e.stopPropagation()} className="font-semibold hover:underline">
                         {o.id}
                       </Link>
                     </td>

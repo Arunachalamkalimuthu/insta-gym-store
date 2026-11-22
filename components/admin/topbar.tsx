@@ -8,6 +8,7 @@ import { customersFromOrders } from "@/lib/selectors";
 import { useDemoData } from "@/lib/store";
 import { signOut } from "./auth";
 import { BellIcon, ChevronDownIcon, LogoutIcon, MenuIcon, SearchIcon, StoreIcon } from "./icons";
+import { adminOrderPath } from "@/lib/routes";
 
 /** Closes a popover on outside click or Escape. */
 function useDismiss<T extends HTMLElement>(open: boolean, close: () => void) {
@@ -77,7 +78,7 @@ function GlobalSearch() {
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, 5)
       .forEach((o) =>
-        out.push({ key: `o-${o.id}`, group: "Orders", title: o.id, sub: `${o.customer.name} · ${aed(o.total)}`, href: `/admin/orders/${o.id}` }),
+        out.push({ key: `o-${o.id}`, group: "Orders", title: o.id, sub: `${o.customer.name} · ${aed(o.total)}`, href: adminOrderPath(o.id) }),
       );
     products
       .filter((p) => p.name.toLowerCase().includes(needle))
@@ -216,7 +217,7 @@ function Notifications() {
             <ul className="max-h-80 divide-y divide-line overflow-y-auto">
               {placed.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/admin/orders/${o.id}`} onClick={close} className="flex items-center gap-3 px-4 py-3 hover:bg-[#f8f9fb]">
+                  <Link href={adminOrderPath(o.id)} onClick={close} className="flex items-center gap-3 px-4 py-3 hover:bg-[#f8f9fb]">
                     <span className="size-2 shrink-0 rounded-full bg-[#f5a524]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">

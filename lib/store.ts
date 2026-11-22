@@ -289,7 +289,7 @@ export function cartSubtotal(lines: CartLine[], products: Product[]): number {
 }
 
 export interface CheckoutInput {
-  customer: { name: string; phone: string; email: string };
+  customer: Order["customer"];
   address: Address;
   deliverySpeed: "standard" | "express";
   payment: PaymentMethod;

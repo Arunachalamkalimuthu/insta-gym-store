@@ -3,7 +3,7 @@
 // Demo customer accounts, kept in this browser only. Passwords are stored as SHA-256 hashes
 // (still a demo: a real build moves all of this to a server with proper auth).
 import { createPersistentStore, usePersistentStore } from "./store";
-import type { Emirate } from "./types";
+import type { Emirate, GeoPoint } from "./types";
 
 export interface SavedAddress {
   id: string;
@@ -16,6 +16,7 @@ export interface SavedAddress {
   building: string; // building / villa name or number
   flat?: string; // flat / apartment / office number
   landmark?: string;
+  location?: GeoPoint; // map pin
   isDefault: boolean;
 }
 
@@ -24,6 +25,7 @@ export interface User {
   name: string;
   email: string; // stored lower-case
   phone: string;
+  phoneVerified?: boolean; // confirmed with a one-time code
   passwordHash: string;
   createdAt: string; // ISO
   addresses: SavedAddress[];
@@ -51,6 +53,7 @@ function seed(): AuthState {
         name: "Layla Hassan",
         email: DEMO_CUSTOMER.email,
         phone: "+971 50 123 4567",
+        phoneVerified: true,
         passwordHash: DEMO_HASH,
         createdAt: "2026-06-01T08:00:00.000Z",
         addresses: [
@@ -65,6 +68,7 @@ function seed(): AuthState {
             building: "Marina Pinnacle",
             flat: "2104",
             landmark: "Next to Marina Mall",
+            location: { lat: 25.0763, lng: 55.1403 },
             isDefault: true,
           },
           {
@@ -77,6 +81,7 @@ function seed(): AuthState {
             street: "Al Abraj Street",
             building: "Bay Square Building 5",
             flat: "Office 310",
+            location: { lat: 25.1866, lng: 55.2793 },
             isDefault: false,
           },
         ],
@@ -89,6 +94,27 @@ const isAuthState = (v: unknown): v is AuthState =>
   !!v && typeof v === "object" && Array.isArray((v as AuthState).users);
 
 const authStore = createPersistentStore<AuthState>("insta-gym-demo-auth", seed, isAuthState);
+
+// Browsers that saved the demo account before phone verification and map pins existed get
+// those fields from the seed, so the demo customer still counts as verified.
+if (typeof window !== "undefined") {
+  const fresh = seed().users[0];
+  const saved = authStore.get().users.find((u) => u.id === fresh.id);
+  if (saved && saved.phoneVerified === undefined) {
+    authStore.update((s) => ({
+      ...s,
+      users: s.users.map((u) =>
+        u.id !== fresh.id
+          ? u
+          : {
+              ...u,
+              phoneVerified: u.phone === fresh.phone,
+              addresses: u.addresses.map((a) => a.location ? a : { ...a, location: fresh.addresses.find((f) => f.id === a.id)?.location }),
+            },
+      ),
+    }));
+  }
+}
 
 export async function hashPassword(password: string): Promise<string> {
   const bytes = new TextEncoder().encode(password);

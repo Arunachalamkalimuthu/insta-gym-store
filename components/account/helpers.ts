@@ -1,5 +1,5 @@
 import type { SavedAddress } from "@/lib/auth";
-import type { Emirate } from "@/lib/types";
+import type { Emirate, GeoPoint } from "@/lib/types";
 import type { Acc } from "./strings";
 
 /** Form values for one address. `phone` holds the national part only, formatted like "50 123 4567". */
@@ -13,6 +13,7 @@ export interface AddressValues {
   building: string;
   flat: string;
   landmark: string;
+  location?: GeoPoint; // map pin, when the customer placed one
   isDefault: boolean;
 }
 export type AddressErrors = Partial<Record<"name" | "phone" | "area" | "street" | "building", string>>;
@@ -66,6 +67,7 @@ export const fromSaved = (s: SavedAddress): AddressValues => ({
   building: s.building,
   flat: s.flat ?? "",
   landmark: s.landmark ?? "",
+  location: s.location,
   isDefault: s.isDefault,
 });
 
@@ -80,6 +82,7 @@ export const toSaved = (v: AddressValues, id?: string): Omit<SavedAddress, "id">
   building: v.building.trim(),
   flat: v.flat.trim() || undefined,
   landmark: v.landmark.trim() || undefined,
+  location: v.location,
   isDefault: v.isDefault,
 });
 

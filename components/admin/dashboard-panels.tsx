@@ -11,6 +11,7 @@ import { ProductThumb } from "./product-thumb";
 import { PAYMENT_SHORT, StatusPill } from "./status-pill";
 import { showToast } from "./toast";
 import { btnPrimary, btnSecondary, btnSm, EmptyState, linkCls, Panel, tableCls, td, tdR, th, thR, trHover } from "./ui";
+import { adminOrderPath } from "@/lib/routes";
 
 export const NEXT_ACTION: Partial<Record<OrderStatus, string>> = {
   placed: "Confirm order",
@@ -53,9 +54,9 @@ export function RecentOrders({ orders }: { orders: Order[] }) {
             </thead>
             <tbody>
               {rows.map((o) => (
-                <tr key={o.id} onClick={() => router.push(`/admin/orders/${o.id}`)} className={trHover}>
+                <tr key={o.id} onClick={() => router.push(adminOrderPath(o.id))} className={trHover}>
                   <td className={td}>
-                    <Link href={`/admin/orders/${o.id}`} className="font-semibold text-iron hover:underline" onClick={(e) => e.stopPropagation()}>
+                    <Link href={adminOrderPath(o.id)} className="font-semibold text-iron hover:underline" onClick={(e) => e.stopPropagation()}>
                       {o.id}
                     </Link>
                   </td>
@@ -102,11 +103,11 @@ export function FulfilQueue({ orders }: { orders: Order[] }) {
             return (
               <li
                 key={o.id}
-                onClick={() => router.push(`/admin/orders/${o.id}`)}
+                onClick={() => router.push(adminOrderPath(o.id))}
                 className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-[#f8f9fb]"
               >
                 <div className="min-w-0 flex-1 basis-40">
-                  <Link href={`/admin/orders/${o.id}`} onClick={(e) => e.stopPropagation()} className="text-sm font-semibold hover:underline">
+                  <Link href={adminOrderPath(o.id)} onClick={(e) => e.stopPropagation()} className="text-sm font-semibold hover:underline">
                     {o.id}
                   </Link>
                   <p className="truncate text-xs text-steel">

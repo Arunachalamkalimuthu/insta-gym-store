@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { OrderItems, PAYMENT_LABEL } from "@/components/shop/order-bits";
 import { StatusTracker } from "@/components/shop/status-tracker";
 import { TotalsTable } from "@/components/shop/cart-parts";
@@ -11,10 +10,10 @@ import { vatIncluded } from "@/lib/format";
 import { useAcc } from "@/components/account/strings";
 import { useCurrentUser } from "@/lib/auth";
 import { useLocale } from "@/lib/i18n";
+import { trackPath } from "@/lib/routes";
 import { useDemoData, useHydrated } from "@/lib/store";
 
-export default function OrderPage() {
-  const { id } = useParams<{ id: string }>();
+export function OrderView({ id }: { id: string }) {
   const { t } = useLocale();
   const { a: ax } = useAcc();
   const user = useCurrentUser();
@@ -34,7 +33,7 @@ export default function OrderPage() {
       <div className={`${wrap} py-20`}>
         <h1 className="display text-4xl">{t("order.notFound")}</h1>
         <p className="mt-3 text-steel">{t("track.notFound")}</p>
-        <Link href="/track" className={`${btnPrimary} mt-6`}>
+        <Link href={trackPath()} className={`${btnPrimary} mt-6`}>
           {t("track.title")}
         </Link>
       </div>
@@ -123,7 +122,7 @@ export default function OrderPage() {
         <Link href="/shop" className={btnPrimary}>
           {t("cart.continue")}
         </Link>
-        <Link href={`/track?id=${order.id}`} className={btnSecondary}>
+        <Link href={trackPath(order.id)} className={btnSecondary}>
           {t("confirm.track")}
         </Link>
       </div>

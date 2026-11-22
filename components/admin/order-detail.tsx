@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { ConfirmInline } from "@/components/admin/confirm-inline";
 import {
@@ -47,8 +46,7 @@ const STATUS_TONE: Record<OrderStatus, string> = {
 
 const contactBtn = `${btnSecondary} !h-8 !px-2.5 !text-[13px] flex-1 min-w-0`;
 
-export default function OrderDetailPage() {
-  const { id } = useParams<{ id: string }>();
+export function OrderDetail({ id }: { id: string }) {
   const hydrated = useHydrated();
   const { orders, products, settings } = useDemoData();
   if (!hydrated) return <Loading />;
