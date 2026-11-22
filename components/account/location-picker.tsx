@@ -273,7 +273,8 @@ export function LocationPicker({
         <div className="relative h-60 overflow-hidden rounded-lg border border-line bg-band sm:h-[280px]" dir="ltr">
           <div
             ref={boxRef}
-            className="absolute inset-0 [&_.maplibregl-canvas:focus-visible]:outline-3 [&_.maplibregl-canvas:focus-visible]:-outline-offset-3 [&_.maplibregl-canvas:focus-visible]:outline-solid [&_.maplibregl-canvas:focus-visible]:outline-plate-blue"
+            // size-full, not absolute inset-0: maplibre-gl.css (unlayered) forces position: relative on this element
+            className="size-full [&_.maplibregl-canvas:focus-visible]:outline-3 [&_.maplibregl-canvas:focus-visible]:-outline-offset-3 [&_.maplibregl-canvas:focus-visible]:outline-solid [&_.maplibregl-canvas:focus-visible]:outline-plate-blue"
           />
           <CentrePin lifted={moving} />
           {state === "loading" && (

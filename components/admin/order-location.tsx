@@ -72,8 +72,9 @@ function StaticMap({ center, zoom, kind }: { center: GeoPoint; zoom: number; kin
     );
   }
   return (
-    <div className="relative h-44 overflow-hidden rounded-lg border border-line bg-[#f1f2f4]" dir="ltr">
-      <div ref={boxRef} className="absolute inset-0" />
+    <div className="relative h-60 overflow-hidden rounded-lg border border-line bg-[#f1f2f4]" dir="ltr">
+      {/* size-full, not absolute inset-0: maplibre-gl.css (unlayered) forces position: relative here */}
+      <div ref={boxRef} className="size-full" />
       {kind === "pin" ? (
         <CentrePin />
       ) : (

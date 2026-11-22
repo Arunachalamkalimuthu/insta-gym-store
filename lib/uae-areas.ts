@@ -143,9 +143,19 @@ export const UAE_BOUNDS: [[number, number], [number, number]] = [
   [56.5, 26.3],
 ];
 
+/** Names a listed area answers to: "JVC (Jumeirah Village Circle)" also matches "JVC" and
+ * "Jumeirah Village Circle"; "Al Nahda (Sharjah)" also matches "Al Nahda". */
+function namesOf(listed: string): string[] {
+  const full = listed.toLowerCase();
+  const m = full.match(/^(.*?)\s*\((.*)\)$/);
+  if (!m) return [full];
+  const isEmirate = (EMIRATES as string[]).some((e) => e.toLowerCase() === m[2]);
+  return isEmirate ? [full, m[1]] : [full, m[1], m[2]];
+}
+
 /** The listed area with this name in this emirate (case-insensitive), if there is one. */
 export function areaPoint(emirate: Emirate, area: string): Area | undefined {
   const q = area.trim().toLowerCase();
   if (!q) return undefined;
-  return areasFor(emirate).find((a) => a.name.toLowerCase() === q);
+  return areasFor(emirate).find((a) => namesOf(a.name).includes(q));
 }
