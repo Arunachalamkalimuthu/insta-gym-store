@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useMemo, useState } from "react";
 import { StatusPill } from "@/components/admin/status-pill";
-import { CustomersIcon, SearchIcon, ChevronDownIcon } from "@/components/admin/icons";
+import { CheckIcon, CustomersIcon, SearchIcon, ChevronDownIcon } from "@/components/admin/icons";
 import { cardCls, EmptyState, inputCls, Loading, PageHeader, tableCls, tableWrap, td, tdR, th, thR, trHover } from "@/components/admin/ui";
 import { aed, formatDate } from "@/lib/format";
 import { customersFromOrders } from "@/lib/selectors";
 import { useRegisteredUsers } from "@/lib/auth";
 import { useDemoData, useHydrated } from "@/lib/store";
+import { phoneKey } from "@/lib/otp";
 import { adminOrderPath } from "@/lib/routes";
 
 function CustomersInner({ initialQ }: { initialQ: string }) {
@@ -21,6 +22,15 @@ function CustomersInner({ initialQ }: { initialQ: string }) {
   const registered = useRegisteredUsers();
   const registeredEmails = useMemo(() => new Set(registered.map((u) => u.email.toLowerCase())), [registered]);
   const customers = useMemo(() => customersFromOrders(orders), [orders]);
+  // Numbers confirmed with a one-time code: on a registered account or on any order.
+  const verifiedPhones = useMemo(
+    () =>
+      new Set([
+        ...registered.filter((u) => u.phoneVerified).map((u) => phoneKey(u.phone)),
+        ...orders.filter((o) => o.customer.phoneVerified).map((o) => phoneKey(o.customer.phone)),
+      ]),
+    [registered, orders],
+  );
   if (!hydrated) return <Loading />;
 
   const isRegistered = (email: string) => registeredEmails.has(email.trim().toLowerCase());
@@ -96,7 +106,15 @@ function CustomersInner({ initialQ }: { initialQ: string }) {
                             </span>
                           </button>
                         </td>
-                        <td className={`${td} tabular whitespace-nowrap`}>{c.phone}</td>
+                        <td className={`${td} tabular whitespace-nowrap`}>
+                          {c.phone}
+                          {verifiedPhones.has(phoneKey(c.phone)) && (
+                            <span className="ml-2 inline-flex items-center gap-0.5 rounded-full bg-[#e8f6ee] px-2 py-0.5 align-middle text-[11px] font-semibold text-plate-green" title="Mobile number confirmed with a one-time code">
+                              <CheckIcon size={11} />
+                              Verified
+                            </span>
+                          )}
+                        </td>
                         <td className={`${td} text-steel`}>{c.emirate}</td>
                         <td className={tdR}>{c.orders}</td>
                         <td className={`${tdR} font-semibold`}>{aed(c.spent)}</td>
