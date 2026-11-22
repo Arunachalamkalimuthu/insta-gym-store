@@ -3,15 +3,18 @@
 import { useState } from "react";
 import { AddressForm } from "@/components/account/address-form";
 import { addressLines, emptyAddress, fromSaved, normalizeNational, toSaved, validateAddress, type AddressErrors, type AddressValues } from "@/components/account/helpers";
+import { useLoc } from "@/components/account/location-strings";
 import { useAcc, type AccKey } from "@/components/account/strings";
 import { AccountShell, AccountSkeleton, EmptyPanel, useRequireUser } from "@/components/account/ui";
 import { CloseIcon, PinIcon, PlusIcon } from "@/components/shop/icons";
 import { Sheet } from "@/components/shop/sheet";
 import { btnPrimary, btnSecondary } from "@/components/shop/ui";
 import { deleteAddress, saveAddress, setDefaultAddress, type SavedAddress } from "@/lib/auth";
+import { googleMapsUrl } from "@/lib/geo";
 
 export default function AddressesPage() {
   const { a } = useAcc();
+  const { m } = useLoc();
   const user = useRequireUser();
   const [open, setOpen] = useState(false);
   const [editId, setEditId] = useState<string | undefined>();
@@ -85,6 +88,23 @@ export default function AddressesPage() {
                   {s.phone}
                 </span>
               </address>
+              {s.location && (
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-plate-green">
+                    <PinIcon className="size-4" />
+                    {m("map.pinnedOnMap")}
+                  </span>
+                  <a
+                    href={googleMapsUrl(s.location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-semibold text-plate-red underline-offset-2 hover:underline"
+                  >
+                    {m("map.view")}
+                    <span className="sr-only"> ({m("map.newTab")})</span>
+                  </a>
+                </p>
+              )}
               {confirmId === s.id ? (
                 <div role="alertdialog" aria-label={a("addr.confirmDelete")} className="mt-4 rounded-md bg-[#fdf0f0] p-3">
                   <p className="text-sm font-semibold text-plate-red-dark">{a("addr.confirmDelete")}</p>

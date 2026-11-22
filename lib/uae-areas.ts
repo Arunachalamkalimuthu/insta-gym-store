@@ -1,7 +1,8 @@
-// Areas per emirate with approximate centroids, for the address form's area picker and
-// "Use my current location". Coordinates are rough (good to a kilometre or two), which is
+// Areas per emirate with approximate centroids, for the address form's area picker, the map pin
+// and "Use my current location". Coordinates are rough (good to a kilometre or two), which is
 // enough to suggest the nearest area for the customer to confirm.
-import type { Emirate } from "./types";
+import { distanceKm } from "./geo";
+import type { Emirate, GeoPoint } from "./types";
 
 export interface Area {
   name: string;
@@ -105,20 +106,46 @@ export function areasFor(emirate: Emirate): Area[] {
   return AREAS[emirate] ?? [];
 }
 
-function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const a =
-    Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(a));
+export interface NearestArea {
+  emirate: Emirate;
+  area: string;
+  distanceKm: number;
 }
 
-export function nearestArea(lat: number, lng: number): { emirate: Emirate; area: string; distanceKm: number } {
-  let best = { emirate: "Dubai" as Emirate, area: AREAS.Dubai[0].name, distanceKm: Infinity };
+export function nearestArea(lat: number, lng: number): NearestArea {
+  let best: NearestArea = { emirate: "Dubai", area: AREAS.Dubai[0].name, distanceKm: Infinity };
   for (const emirate of EMIRATES) {
     for (const a of AREAS[emirate]) {
-      const d = haversineKm(lat, lng, a.lat, a.lng);
+      const d = distanceKm({ lat, lng }, a);
       if (d < best.distanceKm) best = { emirate, area: a.name, distanceKm: d };
     }
   }
   return best;
+}
+
+/** A pin further than this from every listed area is probably not on a building we deliver to. */
+export const MAX_PIN_DISTANCE_KM = 15;
+
+/** Rough centre of each emirate's main city, for a map's starting view. */
+export const EMIRATE_CENTRES: Record<Emirate, GeoPoint> = {
+  Dubai: { lat: 25.2048, lng: 55.2708 },
+  "Abu Dhabi": { lat: 24.4539, lng: 54.3773 },
+  Sharjah: { lat: 25.3463, lng: 55.4209 },
+  Ajman: { lat: 25.4052, lng: 55.5136 },
+  "Umm Al Quwain": { lat: 25.5647, lng: 55.5553 },
+  "Ras Al Khaimah": { lat: 25.7895, lng: 55.9432 },
+  Fujairah: { lat: 25.1288, lng: 56.3265 },
+};
+
+/** The box a map may pan within: [west, south], [east, north]. Covers all seven emirates. */
+export const UAE_BOUNDS: [[number, number], [number, number]] = [
+  [51.4, 22.5],
+  [56.5, 26.3],
+];
+
+/** The listed area with this name in this emirate (case-insensitive), if there is one. */
+export function areaPoint(emirate: Emirate, area: string): Area | undefined {
+  const q = area.trim().toLowerCase();
+  if (!q) return undefined;
+  return areasFor(emirate).find((a) => a.name.toLowerCase() === q);
 }
