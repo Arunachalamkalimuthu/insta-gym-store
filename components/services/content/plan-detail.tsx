@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { CheckIcon, ClockIcon, ShieldIcon } from "@/components/shop/icons";
 import { ProductGrid } from "@/components/shop/product-card";
 import { Section } from "@/components/shop/section";
@@ -103,8 +102,7 @@ function Tier({ plan, tier, highlight }: { plan: DietPlan; tier: PlanTier; highl
   );
 }
 
-export function PlanDetail() {
-  const { slug } = useParams<{ slug: string }>();
+export function PlanDetail({ slug }: { slug: string }) {
   const { s, f } = useStrings();
   const { plans } = useContent();
   const { products } = useDemoData();

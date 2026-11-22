@@ -8,6 +8,7 @@ import { useLocale } from "@/lib/i18n";
 import { fmtDateTime, packageById, type Booking, type Trainer } from "@/lib/coaching";
 import { Stars } from "@/components/shop/stars";
 import { strings, type CKey } from "./strings";
+import { trainerPath } from "@/lib/routes";
 
 // ---------- text ----------
 export function useC() {
@@ -189,7 +190,7 @@ export function TrainerCard({ trainer, nextSlot, compact = false }: { trainer: T
       />
       <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
         <h3 className="text-[15px] font-bold leading-tight sm:text-base">
-          <Link href={`/coaching/${trainer.id}`} className="after:absolute after:inset-0 hover:text-plate-red">
+          <Link href={trainerPath(trainer.id)} className="after:absolute after:inset-0 hover:text-plate-red">
             {trainer.name}
           </Link>
         </h3>

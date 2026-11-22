@@ -19,6 +19,7 @@ import { Rail } from "./rail";
 import { Reviews } from "./reviews";
 import { Stars } from "./stars";
 import { btnDark, btnPrimary, inputCls, wrap } from "./ui";
+import { productPath } from "@/lib/routes";
 
 const chip = "rounded-md border px-3 py-2 text-sm font-medium transition-colors";
 const chipOn = "border-iron bg-iron text-white";
@@ -205,7 +206,7 @@ function FrequentlyBought({ product, selected }: { product: Product; selected: {
                   </div>
                   <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-xs font-semibold leading-5">
                     {it.isThis ? <span className="text-plate-red">{t("pdp.thisItem")}: </span> : null}
-                    {it.isThis ? it.product.name : <Link href={`/product/${it.product.slug}`} className="hover:underline">{it.product.name}</Link>}
+                    {it.isThis ? it.product.name : <Link href={productPath(it.product.slug)} className="hover:underline">{it.product.name}</Link>}
                   </p>
                   <p className="tabular text-sm font-bold">{aed(it.price)}</p>
                 </div>

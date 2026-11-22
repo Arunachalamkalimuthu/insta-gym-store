@@ -622,6 +622,9 @@ function buildReviews(rand: () => number, count: number): Review[] {
   return out;
 }
 
+/** Slugs of the catalogue products, for pre-built product pages. */
+export const SEED_PRODUCT_SLUGS: string[] = seeds.map((s) => s.slug);
+
 function buildProducts(): Product[] {
   const rand = mulberry32(42);
   return seeds.map((s, pi) => {

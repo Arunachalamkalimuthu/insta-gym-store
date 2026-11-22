@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { ChevronIcon } from "@/components/shop/icons";
 import { ProductGrid } from "@/components/shop/product-card";
@@ -14,6 +13,7 @@ import { useDemoData } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { CATEGORY_KEY, useStrings } from "./strings";
 import { Avatar, Cover, Crumbs, NotFound, PostCard } from "./ui";
+import { productPath, trainerPath } from "@/lib/routes";
 
 function CopyLink() {
   const { s } = useStrings();
@@ -59,7 +59,7 @@ function ProductCallout({ product }: { product: Product }) {
           <p className="text-xs text-steel">{brand?.name}</p>
           <p className="mt-0.5 text-[17px] font-bold leading-snug">{product.name}</p>
           <p className="mt-1 line-clamp-2 hidden text-[13.5px] leading-relaxed text-steel sm:block">{product.description}</p>
-          <Link href={`/product/${product.slug}`} className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-md bg-plate-red px-4 text-sm font-semibold text-white hover:bg-plate-red-dark">
+          <Link href={productPath(product.slug)} className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-md bg-plate-red px-4 text-sm font-semibold text-white hover:bg-plate-red-dark">
             {s.viewProduct}
             <ChevronIcon className="size-4 rtl:rotate-180" />
           </Link>
@@ -123,8 +123,7 @@ function related(post: BlogPost, all: BlogPost[]): BlogPost[] {
     .map((x) => x.p);
 }
 
-export function ArticleView() {
-  const { slug } = useParams<{ slug: string }>();
+export function ArticleView({ slug }: { slug: string }) {
   const { s, f } = useStrings();
   const { posts } = useContent();
   const { products } = useDemoData();
@@ -179,7 +178,7 @@ export function ArticleView() {
                 <p className="mt-0.5 text-lg font-bold">{author.name}</p>
                 <p className="text-sm text-steel">{author.role}</p>
               </div>
-              <Link href={`/coaching/${author.id}`} className="inline-flex min-h-11 items-center justify-center gap-1 rounded-md border border-iron px-4 text-sm font-semibold hover:bg-iron hover:text-white">
+              <Link href={trainerPath(author.id)} className="inline-flex min-h-11 items-center justify-center gap-1 rounded-md border border-iron px-4 text-sm font-semibold hover:bg-iron hover:text-white">
                 {s.viewCoach}
                 <ChevronIcon className="size-4 rtl:rotate-180" />
               </Link>

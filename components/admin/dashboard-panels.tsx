@@ -11,7 +11,7 @@ import { ProductThumb } from "./product-thumb";
 import { PAYMENT_SHORT, StatusPill } from "./status-pill";
 import { showToast } from "./toast";
 import { btnPrimary, btnSecondary, btnSm, EmptyState, linkCls, Panel, tableCls, td, tdR, th, thR, trHover } from "./ui";
-import { adminOrderPath } from "@/lib/routes";
+import { adminOrderPath, adminProductPath } from "@/lib/routes";
 
 export const NEXT_ACTION: Partial<Record<OrderStatus, string>> = {
   placed: "Confirm order",
@@ -157,7 +157,7 @@ export function TopProducts({ orders, products }: { orders: Order[]; products: P
               <ProductThumb product={products.find((p) => p.id === r.productId)} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <Link href={`/admin/products/${r.productId}`} className="truncate font-medium hover:underline">
+                  <Link href={adminProductPath(r.productId)} className="truncate font-medium hover:underline">
                     {r.name}
                   </Link>
                   <span className="tabular shrink-0 font-semibold">{aed(r.revenue)}</span>
@@ -191,7 +191,7 @@ export function LowStock({ products, settings }: { products: Product[]; settings
             <li key={variant.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 text-sm">
               <ProductThumb product={product} flavour={variant.flavour} />
               <div className="min-w-0 flex-1 basis-36">
-                <Link href={`/admin/products/${product.id}`} className="block truncate font-medium hover:underline">
+                <Link href={adminProductPath(product.id)} className="block truncate font-medium hover:underline">
                   {product.name}
                 </Link>
                 <p className="truncate text-xs text-steel">{variantLabel(variant)}</p>

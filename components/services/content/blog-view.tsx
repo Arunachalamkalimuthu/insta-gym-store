@@ -7,6 +7,7 @@ import { wrap, inputCls } from "@/components/shop/ui";
 import { formatPostDate, POST_CATEGORIES, publishedPosts, trainerById, useContent, type PostCategory } from "@/lib/content";
 import { CATEGORY_KEY, useStrings } from "./strings";
 import { Avatar, Cover, PageHero, PostCard } from "./ui";
+import { blogPostPath } from "@/lib/routes";
 
 export function BlogView() {
   const { s, f } = useStrings();
@@ -40,7 +41,7 @@ export function BlogView() {
                 {s.featured} · {s[CATEGORY_KEY[featured.category]]}
               </p>
               <h2 className="display mt-2 text-[2rem] sm:text-4xl lg:text-5xl">
-                <Link href={`/blog/${featured.slug}`} className="after:absolute after:inset-0 hover:text-plate-red">
+                <Link href={blogPostPath(featured.slug)} className="after:absolute after:inset-0 hover:text-plate-red">
                   {featured.title}
                 </Link>
               </h2>

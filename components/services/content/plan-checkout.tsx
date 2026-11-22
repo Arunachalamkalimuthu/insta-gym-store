@@ -11,6 +11,7 @@ import { contentActions, planPrice, rememberGuestPurchase, useContent, type Plan
 import { vatIncluded } from "@/lib/format";
 import { useStrings } from "./strings";
 import { Cover, Crumbs, NotFound, Pill } from "./ui";
+import { dietPlanPath } from "@/lib/routes";
 
 type Fields = { name: string; email: string; phone: string };
 
@@ -116,7 +117,7 @@ export function PlanCheckout() {
   return (
     <>
       <div className={`${wrap} pt-3`}>
-        <Crumbs items={[{ label: s.home, href: "/" }, { label: s.dpEyebrow, href: "/diet-plans" }, { label: plan.name, href: `/diet-plans/${plan.slug}` }, { label: s.checkoutTitle }]} />
+        <Crumbs items={[{ label: s.home, href: "/" }, { label: s.dpEyebrow, href: "/diet-plans" }, { label: plan.name, href: dietPlanPath(plan.slug) }, { label: s.checkoutTitle }]} />
       </div>
       <div className={`${wrap} py-4 pb-12 lg:py-6`}>
         <h1 className="display text-4xl sm:text-5xl">{s.checkoutTitle}</h1>

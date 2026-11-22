@@ -9,6 +9,7 @@ import { btnPrimary, wrap } from "@/components/shop/ui";
 import { Avatar, CalendarIcon, ClassImage, IntensityMeter, LiveDot, PinPointIcon, SignalIcon, UsersIcon, className, levelLabel, useS } from "./common";
 import { PassBand } from "./pass-band";
 import { Schedule } from "./schedule";
+import { classPath } from "@/lib/routes";
 
 export function ClassesPage() {
   const { s, f, locale } = useS();
@@ -75,7 +76,7 @@ export function ClassesPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CLASS_TYPES.map((c) => (
             <li key={c.slug}>
-              <Link href={`/classes/${c.slug}`} className="group block h-full overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
+              <Link href={classPath(c.slug)} className="group block h-full overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
                 <div className="relative aspect-video overflow-hidden bg-iron">
                   <ClassImage src={c.image} alt="" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" className="transition-transform duration-500 group-hover:scale-105" />
                 </div>

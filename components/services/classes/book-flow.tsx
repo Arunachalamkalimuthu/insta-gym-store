@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
   bookSession,
@@ -30,11 +29,11 @@ import { ChevronIcon } from "@/components/shop/icons";
 import { btnPrimary, btnSecondary, inputCls, uaeMobile, wrap } from "@/components/shop/ui";
 import { PaymentBadges } from "@/components/shop/payment-badges";
 import { Avatar, CalendarIcon, CheckCircleIcon, ClassImage, DownloadIcon, FormatBadge, NotFound, PinPointIcon, Spots, VideoIcon, className, useS, type Strings } from "./common";
+import { classLivePath } from "@/lib/routes";
 
 type Choice = "pass" | "buy-pass" | "card" | "apple-pay" | "pay-at-gym";
 
-export function BookFlow() {
-  const { sessionId } = useParams<{ sessionId: string }>();
+export function BookFlow({ sessionId }: { sessionId: string }) {
   const { s } = useS();
   const sessions = useSessions();
   const [done, setDone] = useState<Booking | null>(null);
@@ -316,7 +315,7 @@ function Confirmation({ booking }: { booking: Booking }) {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {live && (
-            <Link href={`/classes/live/${booking.sessionId}`} className={`${btnPrimary} min-h-12`}>
+            <Link href={classLivePath(booking.sessionId)} className={`${btnPrimary} min-h-12`}>
               <VideoIcon className="size-5" />
               {s.joinLive}
             </Link>

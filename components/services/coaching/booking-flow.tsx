@@ -24,6 +24,7 @@ import {
 } from "@/lib/coaching";
 import { CalendarIcon, CheckCircleIcon, LockIcon, TrainerPhoto, VideoIcon, card, goalLabelEn, packageName, trainerTitle, useC } from "./shared";
 import type { CKey } from "./strings";
+import { coachingCallPath, trainerPath } from "@/lib/routes";
 
 const GOALS = ["lose", "muscle", "strong", "fit", "event", "mobility", "other"] as const;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -49,7 +50,7 @@ export function BookingFlow() {
   const atMs = new Date(at).getTime();
   if (!trainer || Number.isNaN(atMs)) return <Problem title={t("book.invalid.title")} body={t("book.invalid.body")} href="/coaching#trainers" cta={t("book.invalid.cta")} />;
   const taken = atMs < nowMs || bookings.some((b) => b.trainerId === trainer.id && b.status !== "cancelled" && new Date(b.startsAt).getTime() === atMs);
-  if (taken) return <Problem title={t("book.taken.title")} body={t("book.taken.body")} href={`/coaching/${trainer.id}`} cta={t("book.taken.cta")} />;
+  if (taken) return <Problem title={t("book.taken.title")} body={t("book.taken.body")} href={trainerPath(trainer.id)} cta={t("book.taken.cta")} />;
   return <Checkout trainer={trainer} packageId={packageById(pkgId).id} startsAt={at} />;
 }
 
@@ -175,7 +176,7 @@ function Checkout({ trainer, packageId, startsAt }: { trainer: Trainer; packageI
       {clash && (
         <p role="alert" className="mt-4 rounded-md border border-[#f0c4c6] bg-[#fff7f7] px-4 py-3 text-sm font-medium text-[#a31d24]">
           {t("book.clash")}{" "}
-          <Link href={`/coaching/${trainer.id}`} className="underline">
+          <Link href={trainerPath(trainer.id)} className="underline">
             {t("book.taken.cta")}
           </Link>
         </p>
@@ -369,7 +370,7 @@ function Summary({ trainer, packageId, startsAt, price }: { trainer: Trainer; pa
       {pkg.sessions > 1 && <p className="mx-4 mb-3 rounded-md bg-band px-3 py-2.5 text-xs leading-relaxed text-steel">{t("sum.packNote", { n: pkg.sessions - 1 })}</p>}
       <div className="flex items-center justify-between gap-3 border-t border-line bg-band px-4 py-3 text-xs">
         <span className="text-steel">{t("sum.vat")}</span>
-        <Link href={`/coaching/${trainer.id}`} className="font-semibold text-plate-red hover:underline">
+        <Link href={trainerPath(trainer.id)} className="font-semibold text-plate-red hover:underline">
           {t("sum.change")}
         </Link>
       </div>
@@ -433,7 +434,7 @@ function Confirmation({ booking, trainer }: { booking: Booking; trainer: Trainer
         </section>
 
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          <Link href={`/coaching/call/${booking.id}`} className={`${btnPrimary} h-12`}>
+          <Link href={coachingCallPath(booking.id)} className={`${btnPrimary} h-12`}>
             <VideoIcon className="size-5" />
             {t("conf.join")}
           </Link>

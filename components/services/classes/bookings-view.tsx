@@ -8,6 +8,7 @@ import { aed } from "@/lib/format";
 import { btnPrimary, btnSecondary, wrap } from "@/components/shop/ui";
 import { payLabel } from "./book-flow";
 import { Avatar, ClassImage, DownloadIcon, FormatBadge, VideoIcon, className, useS } from "./common";
+import { classLivePath } from "@/lib/routes";
 
 export function BookingsView() {
   const { s, f } = useS();
@@ -126,7 +127,7 @@ function BookingCard({ booking: b, upcoming }: { booking: Booking; upcoming: boo
           ) : (
             <div className="flex flex-wrap gap-2">
               {live && (
-                <Link href={`/classes/live/${b.sessionId}`} className={`${btnPrimary} min-h-11 flex-1 sm:flex-none`}>
+                <Link href={classLivePath(b.sessionId)} className={`${btnPrimary} min-h-11 flex-1 sm:flex-none`}>
                   <VideoIcon className="size-5" />
                   {s.joinLive}
                 </Link>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckIcon, ChevronIcon } from "@/components/shop/icons";
 import { Stars } from "@/components/shop/stars";
@@ -12,8 +12,7 @@ import { AwardIcon, GlobeIcon, ShieldCheckIcon, TrainerPhoto, VideoIcon, card, e
 import { SlotPicker } from "./slot-picker";
 import type { CKey } from "./strings";
 
-export function TrainerProfile() {
-  const { trainerId } = useParams<{ trainerId: string }>();
+export function TrainerProfile({ trainerId }: { trainerId: string }) {
   const { t } = useC();
   const { trainers } = useCoaching();
   const trainer = trainerById(trainers, trainerId);

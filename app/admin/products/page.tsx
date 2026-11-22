@@ -27,6 +27,7 @@ import { aed } from "@/lib/format";
 import { brandById, categoryById, totalStock } from "@/lib/selectors";
 import { categories } from "@/lib/mock-data";
 import { catalog, useDemoData, useHydrated } from "@/lib/store";
+import { adminProductPath } from "@/lib/routes";
 
 const PAGE_SIZE = 20;
 
@@ -141,12 +142,12 @@ export default function ProductsPage() {
                   const low = p.variants.some((v) => v.stock <= settings.lowStockThreshold);
                   const brand = brandById(p.brandId)?.name ?? "";
                   return (
-                    <tr key={p.id} onClick={() => router.push(`/admin/products/${p.id}`)} className={trHover}>
+                    <tr key={p.id} onClick={() => router.push(adminProductPath(p.id))} className={trHover}>
                       <td className={`${td} !py-2.5`}>
                         <ProductThumb product={p} size="size-14" />
                       </td>
                       <td className={td}>
-                        <Link href={`/admin/products/${p.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold hover:underline">
+                        <Link href={adminProductPath(p.id)} onClick={(e) => e.stopPropagation()} className="font-semibold hover:underline">
                           {p.name}
                         </Link>
                         <p className="text-xs text-steel">{brand}</p>

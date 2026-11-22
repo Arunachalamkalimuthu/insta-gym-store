@@ -5,6 +5,7 @@ import { aed } from "@/lib/format";
 import { fmtDay, fmtTime, getClass, getCoach, hasEnded, isFull, sessionDayKey, useNow, useSessions } from "@/lib/classes";
 import { Section } from "@/components/shop/section";
 import { Avatar, ClassImage, FormatBadge, Spots, className, useS } from "./common";
+import { classBookPath } from "@/lib/routes";
 
 /** Home-page section: the next four open class sessions. */
 export function ClassesTeaser() {
@@ -21,7 +22,7 @@ export function ClassesTeaser() {
           if (!c) return null;
           return (
             <li key={x.id}>
-              <Link href={`/classes/book/${x.id}`} className="group block h-full overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
+              <Link href={classBookPath(x.id)} className="group block h-full overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
                 <div className="relative aspect-video overflow-hidden bg-iron">
                   <ClassImage src={c.image} alt="" sizes="(min-width: 1024px) 23vw, (min-width: 640px) 46vw, 92vw" className="transition-transform duration-500 group-hover:scale-105" />
                   <FormatBadge format={x.format} className="absolute start-2 top-2" />

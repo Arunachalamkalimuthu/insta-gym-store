@@ -10,6 +10,7 @@ import { ArrowIcon, CheckIcon, ChevronDownIcon, ClockIcon, PinIcon, StarIcon } f
 import { Section } from "@/components/shop/section";
 import { btnPrimary, btnSecondary, wrap } from "@/components/shop/ui";
 import { CheckBullet, fmt, includesOf, useS, type Strings } from "./common";
+import { trainerPath } from "@/lib/routes";
 
 function PromoBadge({ text }: { text: string }) {
   return (
@@ -240,7 +241,7 @@ function Coaches({ s, locale }: { s: Strings; locale: string }) {
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {COACHES.map((c) => (
           <li key={c.id}>
-            <Link href={`/coaching/${c.id}`} className="group block overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
+            <Link href={trainerPath(c.id)} className="group block overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-md">
               <div className="relative aspect-[4/5] overflow-hidden bg-iron">
                 <ClassImage src={`/trainers/${c.id}.jpg`} alt={c.name} sizes="(min-width: 1024px) 23vw, 46vw" className="object-top transition-transform duration-500 group-hover:scale-105" />
               </div>

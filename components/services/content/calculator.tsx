@@ -6,6 +6,7 @@ import { ChevronIcon } from "@/components/shop/icons";
 import { btnPrimary, inputCls } from "@/components/shop/ui";
 import { calcTargets, recommendPlan, useContent, type Activity, type CalcDiet, type CalcGoal, type Sex } from "@/lib/content";
 import { type Strings, useStrings } from "./strings";
+import { dietPlanPath } from "@/lib/routes";
 
 const ACTIVITIES: { id: Activity; key: keyof Strings }[] = [
   { id: "sedentary", key: "actSedentary" },
@@ -191,7 +192,7 @@ export function Calculator() {
                       {f(s.weeks, { n: rec.durationWeeks })} · {f(s.kcalDay, { a: rec.kcalRange[0].toLocaleString("en-US"), b: rec.kcalRange[1].toLocaleString("en-US") })}
                     </p>
                   </div>
-                  <Link href={`/diet-plans/${rec.slug}`} className={`${btnPrimary} min-h-11`}>
+                  <Link href={dietPlanPath(rec.slug)} className={`${btnPrimary} min-h-11`}>
                     {s.calcOpen}
                     <ChevronIcon className="size-4 rtl:rotate-180" />
                   </Link>

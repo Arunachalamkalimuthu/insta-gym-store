@@ -12,6 +12,7 @@ import type { Product } from "@/lib/types";
 import { HeartIcon } from "./icons";
 import { Price } from "./price";
 import { Stars } from "./stars";
+import { productPath } from "@/lib/routes";
 
 export function ProductCard({ product }: { product: Product }) {
   const { t } = useLocale();
@@ -25,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-white transition-shadow hover:shadow-[0_6px_18px_rgba(26,29,33,0.09)] focus-within:shadow-[0_6px_18px_rgba(26,29,33,0.09)]">
       <div className="relative bg-[#f4f5f6]">
-        <Link href={`/product/${product.slug}`} className="block" aria-label={`${brand?.name ?? ""} ${product.name}`} tabIndex={-1}>
+        <Link href={productPath(product.slug)} className="block" aria-label={`${brand?.name ?? ""} ${product.name}`} tabIndex={-1}>
           <ProductArt
             image={product.image}
             form={product.form}
@@ -54,7 +55,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col gap-1 p-3">
         <p className="truncate text-xs text-steel">{brand?.name}</p>
         <h3 className="line-clamp-2 min-h-[2.5rem] text-[13px] font-semibold leading-5">
-          <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0 after:z-0 hover:text-plate-red">
+          <Link href={productPath(product.slug)} className="after:absolute after:inset-0 after:z-0 hover:text-plate-red">
             {product.name}
           </Link>
         </h3>

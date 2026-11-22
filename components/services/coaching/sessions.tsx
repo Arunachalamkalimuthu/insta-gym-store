@@ -9,6 +9,7 @@ import { cancelBooking, downloadIcs, fmtDay, fmtTime, rescheduleBooking, trainer
 import { CalendarIcon, TrainerPhoto, VideoIcon, card, chip, chipOff, chipOn, eyebrow, packageName, trainerTitle, useC } from "./shared";
 import { SlotPicker } from "./slot-picker";
 import type { CKey } from "./strings";
+import { coachingCallPath, trainerPath } from "@/lib/routes";
 
 export function Sessions() {
   const { t } = useC();
@@ -136,7 +137,7 @@ function SessionCard({ booking: b, trainer, nowMs }: { booking: Booking; trainer
 
       {b.status === "upcoming" && mode === "view" && (
         <div className="flex flex-col gap-2 border-t border-line bg-band/60 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-5">
-          <Link href={`/coaching/call/${b.id}`} className={`${btnPrimary} h-11`}>
+          <Link href={coachingCallPath(b.id)} className={`${btnPrimary} h-11`}>
             <VideoIcon className="size-5" />
             {t("sessions.join")}
           </Link>
@@ -191,7 +192,7 @@ function SessionCard({ booking: b, trainer, nowMs }: { booking: Booking; trainer
 
       {b.status !== "upcoming" && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line bg-band/60 p-3 sm:px-5">
-          <Link href={`/coaching/${trainer.id}`} className={`${btnSecondary} h-11`}>
+          <Link href={trainerPath(trainer.id)} className={`${btnSecondary} h-11`}>
             {b.status === "completed" ? t("sessions.again") : t("sessions.rebook")}
           </Link>
           <span className="tabular text-xs text-steel">{aed(b.price)}</span>

@@ -7,6 +7,7 @@ import { ChevronIcon, DumbbellIcon } from "@/components/shop/icons";
 import { wrap } from "@/components/shop/ui";
 import { formatPostDate, planPrice, trainerById, type BlogPost, type DietPlan } from "@/lib/content";
 import { CATEGORY_KEY, useStrings } from "./strings";
+import { blogPostPath, dietPlanPath } from "@/lib/routes";
 
 /** 16:9 cover image with a quiet fallback while the artwork is missing. */
 export function Cover({
@@ -110,7 +111,7 @@ export function PlanCard({ plan, className = "" }: { plan: DietPlan; className?:
       </div>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="display text-[1.6rem]">
-          <Link href={`/diet-plans/${plan.slug}`} className="after:absolute after:inset-0 hover:text-plate-red">
+          <Link href={dietPlanPath(plan.slug)} className="after:absolute after:inset-0 hover:text-plate-red">
             {plan.name}
           </Link>
         </h3>
@@ -144,7 +145,7 @@ export function PostCard({ post, className = "" }: { post: BlogPost; className?:
       <div className="flex flex-1 flex-col p-4">
         <p className="text-[11px] font-bold uppercase tracking-wide text-plate-red">{s[CATEGORY_KEY[post.category]]}</p>
         <h3 className="mt-1.5 text-[17px] font-bold leading-snug">
-          <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0 hover:text-plate-red">
+          <Link href={blogPostPath(post.slug)} className="after:absolute after:inset-0 hover:text-plate-red">
             {post.title}
           </Link>
         </h3>

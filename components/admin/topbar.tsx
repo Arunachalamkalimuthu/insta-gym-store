@@ -8,7 +8,7 @@ import { customersFromOrders } from "@/lib/selectors";
 import { useDemoData } from "@/lib/store";
 import { signOut } from "./auth";
 import { BellIcon, ChevronDownIcon, LogoutIcon, MenuIcon, SearchIcon, StoreIcon } from "./icons";
-import { adminOrderPath } from "@/lib/routes";
+import { adminOrderPath, adminProductPath } from "@/lib/routes";
 
 /** Closes a popover on outside click or Escape. */
 function useDismiss<T extends HTMLElement>(open: boolean, close: () => void) {
@@ -84,7 +84,7 @@ function GlobalSearch() {
       .filter((p) => p.name.toLowerCase().includes(needle))
       .slice(0, 5)
       .forEach((p) =>
-        out.push({ key: `p-${p.id}`, group: "Products", title: p.name, sub: p.status === "active" ? "Active" : "Draft", href: `/admin/products/${p.id}` }),
+        out.push({ key: `p-${p.id}`, group: "Products", title: p.name, sub: p.status === "active" ? "Active" : "Draft", href: adminProductPath(p.id) }),
       );
     customersFromOrders(orders)
       .filter((c) => c.name.toLowerCase().includes(needle))

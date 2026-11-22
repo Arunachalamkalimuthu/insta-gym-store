@@ -1,12 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { ProductForm } from "@/components/admin/product-form";
 import { Breadcrumb, Loading, PageHeader } from "@/components/admin/ui";
 import { useDemoData, useHydrated } from "@/lib/store";
 
-export default function EditProductPage() {
-  const { id } = useParams<{ id: string }>();
+function EditProduct() {
+  const id = useSearchParams().get("id") ?? "";
   const hydrated = useHydrated();
   const { products } = useDemoData();
   if (!hydrated) return <Loading />;
@@ -23,5 +24,13 @@ export default function EditProductPage() {
         <PageHeader title="Product not found" sub="It may have been deleted." />
       )}
     </>
+  );
+}
+
+export default function EditProductPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <EditProduct />
+    </Suspense>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { fmtTime, getClass, getCoach, useSessions } from "@/lib/classes";
 import { useCurrentUser } from "@/lib/auth";
@@ -29,8 +28,7 @@ const LATER: Omit<Msg, "id">[] = [
 ];
 const REACTIONS = ["👏", "🔥", "💪", "❤️"];
 
-export function LiveRoom() {
-  const { sessionId } = useParams<{ sessionId: string }>();
+export function LiveRoom({ sessionId }: { sessionId: string }) {
   const { s } = useS();
   const session = useSessions().find((x) => x.id === sessionId);
   const c = session && getClass(session.classSlug);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { aed } from "@/lib/format";
 import { fmtDay, fmtTime, getClass, getCoach, isFull, sessionDayKey, type Session } from "@/lib/classes";
 import { Avatar, FormatBadge, Spots, className, levelLabel, useS } from "./common";
+import { classBookPath, classPath } from "@/lib/routes";
 
 export function SessionRow({ session, showDate = false, booked = false }: { session: Session; showDate?: boolean; booked?: boolean }) {
   const { s, locale } = useS();
@@ -20,7 +21,7 @@ export function SessionRow({ session, showDate = false, booked = false }: { sess
         <p className="tabular mt-0.5 text-xs text-steel">{s.minutes.replace("{n}", String(c.durationMin))}</p>
       </div>
       <div className="min-w-0">
-        <Link href={`/classes/${c.slug}`} className="text-base font-bold leading-snug hover:text-plate-red hover:underline">
+        <Link href={classPath(c.slug)} className="text-base font-bold leading-snug hover:text-plate-red hover:underline">
           {name}
         </Link>
         <div className="mt-1.5 flex items-center gap-2 text-sm text-steel">
@@ -45,7 +46,7 @@ export function SessionRow({ session, showDate = false, booked = false }: { sess
           </button>
         ) : (
           <Link
-            href={`/classes/book/${session.id}`}
+            href={classBookPath(session.id)}
             aria-label={`${s.book}: ${name}, ${fmtTime(session.startsAt, locale)}`}
             className="inline-flex min-h-11 min-w-28 items-center justify-center rounded-md bg-plate-red px-5 text-sm font-semibold text-white transition-colors hover:bg-plate-red-dark"
           >

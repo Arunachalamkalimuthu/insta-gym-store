@@ -17,6 +17,8 @@ import { activeProducts, brandById, categoryById, cheapestVariant } from "@/lib/
 import { useDemoData } from "@/lib/store";
 import type { Product } from "@/lib/types";
 import { SearchIcon } from "./icons";
+import { blogPostPath, classPath, dietPlanPath, productPath, trainerPath } from "@/lib/routes";
+import { asset } from "@/lib/asset";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
@@ -101,14 +103,14 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
   const options: Opt[] = useMemo(() => {
     if (!searching) return POPULAR.map((p) => ({ id: `${id}-pop-${p.key}`, href: p.href }));
     const all: Opt[] = [
-      ...results.products.map((p) => ({ id: `${id}-p-${p.id}`, href: `/product/${p.slug}` })),
+      ...results.products.map((p) => ({ id: `${id}-p-${p.id}`, href: productPath(p.slug) })),
       ...results.cats.map((c) => ({ id: `${id}-c-${c.id}`, href: `/shop?category=${c.slug}` })),
       ...results.brandHits.map((b) => ({ id: `${id}-b-${b.id}`, href: `/shop?brand=${b.id}` })),
       ...(results.gym ? [{ id: `${id}-gym`, href: "/join" }] : []),
-      ...results.classes.map((c) => ({ id: `${id}-k-${c.slug}`, href: `/classes/${c.slug}` })),
-      ...results.coaches.map((c) => ({ id: `${id}-t-${c.id}`, href: `/coaching/${c.id}` })),
-      ...results.plans.map((pl) => ({ id: `${id}-d-${pl.slug}`, href: `/diet-plans/${pl.slug}` })),
-      ...results.posts.map((po) => ({ id: `${id}-a-${po.slug}`, href: `/blog/${po.slug}` })),
+      ...results.classes.map((c) => ({ id: `${id}-k-${c.slug}`, href: classPath(c.slug) })),
+      ...results.coaches.map((c) => ({ id: `${id}-t-${c.id}`, href: trainerPath(c.id) })),
+      ...results.plans.map((pl) => ({ id: `${id}-d-${pl.slug}`, href: dietPlanPath(pl.slug) })),
+      ...results.posts.map((po) => ({ id: `${id}-a-${po.slug}`, href: blogPostPath(po.slug) })),
     ];
     if (results.total > 0) all.push({ id: `${id}-all`, href: `/shop?q=${encodeURIComponent(q.trim())}` });
     return all;
@@ -239,7 +241,7 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
                 const brand = brandById(p.brandId)?.name ?? "";
                 const sale = v.compareAt && v.compareAt > v.price;
                 return (
-                  <Link key={p.id} id={oid} role="option" aria-selected={options[active]?.id === oid} href={`/product/${p.slug}`} onClick={() => go(`/product/${p.slug}`)} onMouseEnter={hover(oid)} className={optCls(oid)}>
+                  <Link key={p.id} id={oid} role="option" aria-selected={options[active]?.id === oid} href={productPath(p.slug)} onClick={() => go(productPath(p.slug))} onMouseEnter={hover(oid)} className={optCls(oid)}>
                     <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-[#f4f5f6]">
                       <ProductArt image={p.image} form={p.form} color={p.labelColor} accent={v.flavour ? flavourColors[v.flavour] : undefined} brand={brand} name={p.name} className="size-12" />
                     </span>
@@ -289,7 +291,7 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
             <Link id={`${id}-gym`} role="option" aria-selected={options[active]?.id === `${id}-gym`} href="/join" onClick={() => go("/join")} onMouseEnter={hover(`${id}-gym`)} className={`${optCls(`${id}-gym`)} mt-1`}>
               <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md bg-iron">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/banners/hero-3.jpg" alt="" className="size-full object-cover" loading="lazy" />
+                <img src={asset("/banners/hero-3.jpg")} alt="" className="size-full object-cover" loading="lazy" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-iron">{t("nav.join")}</span>
@@ -304,10 +306,10 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
               {results.classes.map((c) => {
                 const oid = `${id}-k-${c.slug}`;
                 return (
-                  <Link key={c.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={`/classes/${c.slug}`} onClick={() => go(`/classes/${c.slug}`)} onMouseEnter={hover(oid)} className={optCls(oid)}>
+                  <Link key={c.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={classPath(c.slug)} onClick={() => go(classPath(c.slug))} onMouseEnter={hover(oid)} className={optCls(oid)}>
                     <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md bg-iron">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image} alt="" className="size-full object-cover" loading="lazy" />
+                      <img src={asset(c.image)} alt="" className="size-full object-cover" loading="lazy" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-iron">{locale === "ar" ? c.nameAr : c.name}</span>
@@ -327,10 +329,10 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
               {results.coaches.map((c) => {
                 const oid = `${id}-t-${c.id}`;
                 return (
-                  <Link key={c.id} id={oid} role="option" aria-selected={options[active]?.id === oid} href={`/coaching/${c.id}`} onClick={() => go(`/coaching/${c.id}`)} onMouseEnter={hover(oid)} className={optCls(oid)}>
+                  <Link key={c.id} id={oid} role="option" aria-selected={options[active]?.id === oid} href={trainerPath(c.id)} onClick={() => go(trainerPath(c.id))} onMouseEnter={hover(oid)} className={optCls(oid)}>
                     <span className="size-10 shrink-0 overflow-hidden rounded-full bg-band">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image} alt="" className="size-full object-cover" loading="lazy" />
+                      <img src={asset(c.image)} alt="" className="size-full object-cover" loading="lazy" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-iron">{c.name}</span>
@@ -350,10 +352,10 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
               {results.plans.map((pl) => {
                 const oid = `${id}-d-${pl.slug}`;
                 return (
-                  <Link key={pl.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={`/diet-plans/${pl.slug}`} onClick={() => go(`/diet-plans/${pl.slug}`)} onMouseEnter={hover(oid)} className={optCls(oid)}>
+                  <Link key={pl.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={dietPlanPath(pl.slug)} onClick={() => go(dietPlanPath(pl.slug))} onMouseEnter={hover(oid)} className={optCls(oid)}>
                     <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md bg-band">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/diet/${pl.slug}.jpg`} alt="" className="size-full object-cover" loading="lazy" />
+                      <img src={asset(`/diet/${pl.slug}.jpg`)} alt="" className="size-full object-cover" loading="lazy" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-iron">{pl.name}</span>
@@ -373,10 +375,10 @@ export function SearchBox({ id, className = "", onDone }: { id: string; classNam
               {results.posts.map((po) => {
                 const oid = `${id}-a-${po.slug}`;
                 return (
-                  <Link key={po.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={`/blog/${po.slug}`} onClick={() => go(`/blog/${po.slug}`)} onMouseEnter={hover(oid)} className={optCls(oid)}>
+                  <Link key={po.slug} id={oid} role="option" aria-selected={options[active]?.id === oid} href={blogPostPath(po.slug)} onClick={() => go(blogPostPath(po.slug))} onMouseEnter={hover(oid)} className={optCls(oid)}>
                     <span className="relative h-10 w-16 shrink-0 overflow-hidden rounded-md bg-band">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={po.cover} alt="" className="size-full object-cover" loading="lazy" />
+                      <img src={asset(po.cover)} alt="" className="size-full object-cover" loading="lazy" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-iron">{po.title}</span>

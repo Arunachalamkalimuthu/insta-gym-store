@@ -11,6 +11,7 @@ import { slugify } from "@/lib/format";
 import { useDemoData } from "@/lib/store";
 import { CoverPicker } from "./cover-picker";
 import { PublishPill } from "./pills";
+import { blogPostPath } from "@/lib/routes";
 
 interface Draft {
   title: string;
@@ -98,7 +99,7 @@ function Editor({ post, onClose }: { post?: BlogPost; onClose: () => void }) {
               aria-invalid={!!errors.title}
             />
           </Field>
-          <Field label="Slug" error={errors.slug} hint={`/blog/${d.slug || "your-slug"}`}>
+          <Field label="Slug" error={errors.slug} hint={blogPostPath(d.slug || "your-slug")}>
             <input
               className={inputCls}
               value={d.slug}
@@ -193,7 +194,7 @@ function Editor({ post, onClose }: { post?: BlogPost; onClose: () => void }) {
         {post && (
           <>
             {post.status === "published" && (
-              <Link href={`/blog/${post.slug}`} target="_blank" className="text-sm font-medium text-plate-blue hover:underline">
+              <Link href={blogPostPath(post.slug)} target="_blank" className="text-sm font-medium text-plate-blue hover:underline">
                 View article
               </Link>
             )}

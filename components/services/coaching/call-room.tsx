@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Sheet } from "@/components/shop/sheet";
 import { btnPrimary, btnSecondary, inputCls } from "@/components/shop/ui";
@@ -24,6 +23,7 @@ import {
   trainerTitle,
   useC,
 } from "./shared";
+import { trainerPath } from "@/lib/routes";
 
 type Cam = "off" | "starting" | "on" | "denied" | "unavailable";
 type Phase = "connecting" | "live" | "ended";
@@ -34,8 +34,7 @@ interface Msg {
   at: string;
 }
 
-export function CallRoom() {
-  const { bookingId } = useParams<{ bookingId: string }>();
+export function CallRoom({ bookingId }: { bookingId: string }) {
   const { ready, bookings, trainers } = useCoaching();
   const { t } = useC();
 
@@ -390,7 +389,7 @@ function Summary({ booking, trainer, seconds, onRejoin }: { booking: Booking; tr
           </div>
 
           <div className="mt-6 grid gap-3">
-            <Link href={`/coaching/${trainer.id}`} className={`${btnPrimary} h-12`}>
+            <Link href={trainerPath(trainer.id)} className={`${btnPrimary} h-12`}>
               {t("sum2.next")}
             </Link>
             <Link href="/coaching/sessions" className={`${btnSecondary} h-12`}>

@@ -12,6 +12,7 @@ import type { Totals } from "@/lib/format";
 import { TrashIcon } from "./icons";
 import { QtyStepper } from "./qty-stepper";
 import { btnSecondary, inputCls } from "./ui";
+import { productPath } from "@/lib/routes";
 
 export function CartLineItem({ r, compact = false }: { r: ResolvedLine; compact?: boolean }) {
   const { t } = useLocale();
@@ -20,7 +21,7 @@ export function CartLineItem({ r, compact = false }: { r: ResolvedLine; compact?
   return (
     <li className="flex gap-3 py-4">
       <Link
-        href={`/product/${product.slug}`}
+        href={productPath(product.slug)}
         className={`shrink-0 overflow-hidden rounded-lg border border-line bg-[#f4f5f6] ${compact ? "size-20" : "size-24 sm:size-28"}`}
       >
         <ProductArt
@@ -34,7 +35,7 @@ export function CartLineItem({ r, compact = false }: { r: ResolvedLine; compact?
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
-        <Link href={`/product/${product.slug}`} className="text-sm font-semibold leading-snug hover:text-plate-red">
+        <Link href={productPath(product.slug)} className="text-sm font-semibold leading-snug hover:text-plate-red">
           {product.name}
         </Link>
         <p className="text-xs text-steel">{brand?.name} · {variantLabel(variant)}</p>

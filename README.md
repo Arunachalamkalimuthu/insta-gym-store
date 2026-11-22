@@ -4,6 +4,8 @@ A clickable demo of the Insta Gym website (UAE): a supplement store, gym members
 diet plans and a blog, plus the admin back office.
 **Everything is sample data in the browser.** There is no database, no real payments, and no real login.
 
+**Live preview:** https://arunachalamkalimuthu.github.io/insta-gym-store/ (rebuilt on every push to `main`).
+
 ## Run it
 
 ```bash
@@ -36,6 +38,16 @@ flavour/size variants and a supplement-facts panel, instant search preview, cart
 blog posts and diet plans, settings, and "Reset demo data".
 
 The website and admin share data through `localStorage` in the same browser.
+
+## GitHub Pages build
+
+`.github/workflows/pages.yml` builds a static copy (`GITHUB_PAGES=true npm run build` → `out/`) served from
+`/insta-gym-store/`. To make that work:
+- Pages that show something created in the browser (orders, class bookings, video sessions, admin products)
+  read the id from the query string, e.g. `/order?id=IG-10234`. Always link with the helpers in `lib/routes.ts`.
+- Catalogue pages (products, blog posts, diet plans, classes, trainers) are pre-built for the seeded records;
+  products and posts added in the admin open through `/product?slug=` and `/blog/post?slug=`.
+- Images go through a custom `next/image` loader (`lib/image-loader.ts`); plain `<img>` tags use `asset()`.
 
 ## How it's built
 

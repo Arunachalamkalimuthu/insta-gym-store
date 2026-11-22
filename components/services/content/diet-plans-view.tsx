@@ -7,6 +7,7 @@ import { publishedPlans, useContent, type DietPlan } from "@/lib/content";
 import { Calculator } from "./calculator";
 import { type Strings, useStrings } from "./strings";
 import { Cover, PageHero, PlanCard } from "./ui";
+import { dietPlanPath } from "@/lib/routes";
 
 const BEST: Record<string, keyof Strings> = {
   "lean-cut": "bestLean",
@@ -44,7 +45,7 @@ function Compare({ plans }: { plans: DietPlan[] }) {
             </th>
             {plans.map((p) => (
               <th key={p.slug} scope="col" className="p-3 text-start">
-                <Link href={`/diet-plans/${p.slug}`} className="display text-xl hover:text-plate-red">
+                <Link href={dietPlanPath(p.slug)} className="display text-xl hover:text-plate-red">
                   {p.name}
                 </Link>
               </th>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import { getClass, getCoach, hasEnded, useBookings, useNow, useSessions, LIVE_PASS_PRICE } from "@/lib/classes";
 import { useCurrentUser } from "@/lib/auth";
@@ -10,9 +9,9 @@ import { CheckIcon, ChevronIcon, ClockIcon, DumbbellIcon } from "@/components/sh
 import { btnSecondary, wrap } from "@/components/shop/ui";
 import { Avatar, ClassImage, FormatBadge, IntensityMeter, NotFound, className, levelLabel, useS } from "./common";
 import { SessionRow } from "./session-row";
+import { trainerPath } from "@/lib/routes";
 
-export function ClassDetail() {
-  const { slug } = useParams<{ slug: string }>();
+export function ClassDetail({ slug }: { slug: string }) {
   const { s, f, locale } = useS();
   const c = getClass(slug);
   const sessions = useSessions();
@@ -102,7 +101,7 @@ export function ClassDetail() {
                 <p className="text-sm text-steel">{locale === "ar" ? coach?.focusAr : coach?.focus}</p>
               </div>
             </div>
-            <Link href={`/coaching/${c.coachId}`} className={`${btnSecondary} mt-4 min-h-11 w-full`}>
+            <Link href={trainerPath(c.coachId)} className={`${btnSecondary} mt-4 min-h-11 w-full`}>
               {f(s.viewCoach, { name: coach?.name.split(" ")[0] ?? "" })}
             </Link>
           </div>
