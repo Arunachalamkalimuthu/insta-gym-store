@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: '^22.24.0'
           cache: npm
       - run: npm ci
       # Static export served from https://<owner>.github.io/<repo>/ (see next.config.ts).
